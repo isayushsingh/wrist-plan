@@ -121,7 +121,7 @@ The renderer in `tools/render3d/` is a three.js scene that runs in a headless br
 - **Muscle highlights:** painted onto the mesh from the dataset's primary and secondary muscles.
 - **Output:** a 360 × 360 JPEG of about 11 KB, twice the size of the watch tile, so it is always downscaled and stays sharp.
 
-Images are cached by movement, muscles and renderer version, and only new or changed exercises are rendered. There are 36 movements, covering presses, raises, shrugs, upright rows, curls, extensions, rows, face pulls, pulldowns, squats, lunges, hinges, leg machines and core work.
+Images are cached by movement, muscles and renderer version, and only new or changed exercises are rendered. There are 67 movements, covering presses (including Smith incline and decline), chest flies (pec deck, cable crossovers), dips, raises, shrugs, upright rows, curls, extensions, kickbacks, rows, face pulls, pull-ups, pulldowns, reverse flies, deadlifts, squats, Smith squats, hip adduction and abduction, calf raises, lunges, hinges, leg machines and core work (planks, side planks, Pallof press, reverse and cable crunches, woodchops).
 
 ### Original illustrations (fallback)
 
@@ -172,7 +172,7 @@ Watch browsers run limited versions of WebKit, so `site/index.html` avoids moder
 
 - The movements are hand-choreographed with realistic timing; they are not motion capture.
 - Hands form a closed grip, so the thumbs do not wrap around bars, and push-ups are shown on the knuckles.
-- Exercises outside the 36 movements fall back to the dataset's lower-resolution original illustration.
+- Exercises outside the 67 movements fall back to the dataset's lower-resolution original illustration.
 - Rendering requires Brave or Chrome and an internet connection on the laptop.
 
 ## Credits and licensing

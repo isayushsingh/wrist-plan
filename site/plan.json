@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-25T08:29:07.853Z",
+  "updatedAt": "2026-12-11T14:28:16.089Z",
   "attribution": "© Gym visual — https://gymvisual.com/",
   "weekAnchor": "2026-11-23",
   "customs": [
@@ -8,6 +8,11 @@
       "id": "c_face_pull",
       "name": "Face Pull",
       "mo": "face-pull"
+    },
+    {
+      "id": "c_cable_woodchop",
+      "name": "Cable Woodchop",
+      "mo": "woodchop"
     }
   ],
   "weeks": [
@@ -16,208 +21,326 @@
       "name": "Week A",
       "days": [
         {
-          "id": "pull",
-          "name": "Pull",
+          "id": "pusha",
+          "name": "Push A",
+          "dow": 1,
+          "focus": "Upper chest · front delts · triceps long head",
           "exercises": [
             {
-              "id": "0150",
-              "label": "Lat Pulldown",
-              "src": "anim/0150.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0861",
-              "label": "Seated Cable Row",
-              "src": "anim/0861.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0293",
-              "label": "DB Bent-Over Row",
-              "src": "anim/0293.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0294",
-              "label": "Dumbbell Curl",
-              "src": "anim/0294.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0313",
-              "label": "Hammer Curl",
-              "src": "anim/0313.jpg?v=mwvsaphn"
-            }
-          ]
-        },
-        {
-          "id": "push",
-          "name": "Push",
-          "exercises": [
-            {
-              "id": "0025",
-              "label": "Bench Press",
-              "src": "anim/0025.jpg?v=mwvsaphn"
+              "id": "0757",
+              "label": "Smith Machine Incline Press",
+              "note": "3 × 8–10 · Upper chest · Bench at 30°; main lift",
+              "src": "anim/0757.jpg?v=mxj0o46x"
             },
             {
               "id": "0314",
-              "label": "Incline DB Press",
+              "label": "Incline Dumbbell Press",
+              "note": "3 × 10–12 · Upper chest · Wider range than Smith",
               "src": "anim/0314.jpg?v=mwvsaphn"
             },
             {
-              "id": "0308",
-              "label": "Dumbbell Fly",
-              "src": "anim/0308.jpg?v=mwvso3px"
+              "id": "0596",
+              "label": "Machine Chest Fly (Pec Deck)",
+              "note": "3 × 12–15 · Inner chest · Squeeze 1 s at the centre",
+              "src": "anim/0596.jpg?v=mxj0h2g2"
             },
-            {
-              "id": "0241",
-              "label": "Triceps Pushdown",
-              "src": "anim/0241.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0194",
-              "label": "Overhead Rope Extension",
-              "src": "anim/0194.jpg?v=mwvso3px"
-            }
-          ]
-        },
-        {
-          "id": "shoulders",
-          "name": "Shoulders & Core",
-          "exercises": [
             {
               "id": "0405",
-              "label": "Dumbbell Seated Shoulder Press",
+              "label": "Dumbbell Shoulder Press",
+              "note": "3 × 10–12 · Front delts · Upright bench · go 10–15% lighter; inclines pre-tire the delts",
               "src": "anim/0405.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0326",
-              "label": "Dumbbell Incline Rear Lateral Raise",
-              "src": "anim/0326.jpg?v=mwvt2af3"
             },
             {
               "id": "0334",
               "label": "Dumbbell Lateral Raise",
+              "note": "3 × 15 · Side delts · Elbows slightly bent",
               "src": "anim/0334.jpg?v=mwvsaphn"
             },
             {
-              "id": "0120",
-              "label": "Barbell Upright Row",
-              "src": "anim/0120.jpg?v=mwvtjmy3"
+              "id": "0194",
+              "label": "Overhead Cable Extension",
+              "note": "Wk A · 3 × 12 · Triceps long head",
+              "src": "anim/0194.jpg?v=mwvso3px"
             },
             {
-              "id": "0767",
-              "label": "Smith Shrug",
-              "src": "anim/0767.jpg?v=mwvtjmy3"
+              "id": "0200",
+              "label": "Rope Pushdown",
+              "note": "3 × 12 · Triceps · Spread the rope at the bottom",
+              "src": "anim/0200.jpg?v=mxj0h2g2"
             },
             {
-              "id": "0406",
-              "label": "Dumbbell Shrug",
-              "src": "anim/0406.jpg?v=mwvtjmy3"
-            },
-            {
-              "id": "c_face_pull",
-              "label": "Face Pull",
-              "note": "Rope at face height. Pull to your forehead, elbows high, squeeze the rear delts.",
-              "src": "anim/c_face_pull.jpg?v=mwvt4q0v"
+              "id": "0662",
+              "label": "Push-Ups",
+              "note": "Finisher · Chest · As many clean reps as you can",
+              "src": "anim/0662.jpg?v=mxj0yltb"
             }
           ]
         },
         {
-          "id": "legs",
-          "name": "Legs",
+          "id": "pull",
+          "name": "Pull A",
+          "dow": 2,
+          "focus": "Back width (lats) · rear delts · biceps · forearms",
           "exercises": [
             {
-              "id": "0750",
-              "label": "Smith Chair Squat",
-              "src": "anim/0750.jpg?v=mwvu3q1y"
+              "id": "0017",
+              "label": "Assisted Pull-Ups",
+              "note": "3 × 8–10 · Lats",
+              "src": "anim/0017.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0150",
+              "label": "Wide-Grip Lat Pulldown",
+              "note": "3 × 10–12 · Upper lats · To the front, never behind the neck",
+              "src": "anim/0150.jpg?v=mwvsaphn"
+            },
+            {
+              "id": "0292",
+              "label": "One-Arm Dumbbell Row",
+              "note": "3 × 10 each side · Lower lats · Row toward the pocket",
+              "src": "anim/0292.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0237",
+              "label": "Straight-Arm Rope Pulldown",
+              "note": "3 × 12–15 · Lat isolation · Arms nearly straight throughout",
+              "src": "anim/0237.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0602",
+              "label": "Reverse Pec Deck",
+              "note": "3 × 15 · Rear delts · Posture work",
+              "src": "anim/0602.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0285",
+              "label": "Alternate Dumbbell Curl",
+              "note": "3 × 12 · Biceps · Turn palm up as you lift",
+              "src": "anim/0285.jpg?v=mxj100p1"
+            },
+            {
+              "id": "0868",
+              "label": "Cable Curl",
+              "note": "3 × 12 · Biceps · Constant tension",
+              "src": "anim/0868.jpg?v=mxj100p1"
+            },
+            {
+              "id": "0080",
+              "label": "Reverse Curl",
+              "note": "2 × 15 · Forearms (brachioradialis) · Finisher",
+              "src": "anim/0080.jpg?v=mxj100p1"
+            }
+          ]
+        },
+        {
+          "id": "legsa",
+          "name": "Legs A",
+          "dow": 3,
+          "focus": "Quads · inner/outer thigh · calves",
+          "exercises": [
+            {
+              "id": "0770",
+              "label": "Smith Machine Squat",
+              "note": "3 × 8–10 · Quads, glutes · Feet parallel, slightly forward; full depth",
+              "src": "anim/0770.jpg?v=mxiqnf1i"
             },
             {
               "id": "0739",
-              "label": "Leg Press",
+              "label": "Leg Press (Feet Low & Narrow)",
+              "note": "3 × 10–12 · Quads · Seat position 13",
               "src": "anim/0739.jpg?v=mwvsaphn"
             },
             {
               "id": "0585",
               "label": "Leg Extension",
+              "note": "3 × 12–15 · Quads · Seat position 5; hold 1 s at top",
               "src": "anim/0585.jpg?v=mwvsaphn"
             },
             {
               "id": "0599",
-              "label": "Lever Seated Leg Curl",
-              "src": "anim/0599.jpg?v=mwvu3q1y"
+              "label": "Seated Leg Curl",
+              "note": "3 × 12 · Hamstrings",
+              "src": "anim/0599.jpg?v=mxiqnf1i"
             },
             {
-              "id": "0597",
-              "label": "Lever Seated Hip Abduction",
-              "src": "anim/0597.png?v=mwvu3q58"
+              "id": "0598",
+              "label": "Adductor Machine",
+              "note": "Wk A · 3 × 15 · Inner thigh",
+              "src": "anim/0598.jpg?v=mxiqnf1i"
             },
             {
-              "id": "1459",
-              "label": "DB Romanian Deadlift",
-              "src": "anim/1459.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "1391",
-              "label": "Sled Calf Press On Leg Press",
-              "src": "anim/1391.jpg?v=mwvu3q1y"
-            },
-            {
-              "id": "0763",
-              "label": "Smith Reverse Calf Raises",
-              "src": "anim/0763.png?v=mwvu3q72"
+              "id": "0605",
+              "label": "Standing Calf Raise",
+              "note": "3 × 15 · Calves · Pause 2 s at the bottom stretch",
+              "src": "anim/0605.jpg?v=mxiqnf1i"
             }
           ]
         },
         {
-          "id": "arms",
-          "name": "Arms & Core",
+          "id": "pushb",
+          "name": "Push B",
+          "dow": 4,
+          "focus": "Lower/mid chest · side delts · triceps lateral head",
           "exercises": [
             {
-              "id": "1630",
-              "label": "Cable Close Grip Curl",
-              "src": "anim/1630.jpg?v=mwvtz8x3"
+              "id": "0025",
+              "label": "Barbell Bench Press",
+              "note": "Wk A · 3 × 6–8 · Mid chest · Heaviest press of the week",
+              "src": "anim/0025.jpg?v=mxj0mhop"
             },
             {
-              "id": "0206",
-              "label": "Cable Reverse Curl",
-              "src": "anim/0206.jpg?v=mwvtz8x3"
+              "id": "0753",
+              "label": "Smith Machine Decline Press",
+              "note": "3 × 8–10 · Lower chest",
+              "src": "anim/0753.jpg?v=mxj0o46x"
             },
             {
-              "id": "0070",
-              "label": "Preacher Curl",
-              "src": "anim/0070.jpg?v=mwvsaphn"
+              "id": "2144",
+              "label": "Cable Chest Press",
+              "note": "Wk A · 3 × 12 · Inner chest",
+              "src": "anim/2144.jpg?v=mxj0mhop"
             },
             {
-              "id": "0313",
-              "label": "Hammer Curl",
-              "src": "anim/0313.jpg?v=mwvsaphn"
+              "id": "2137",
+              "label": "Arnold Press",
+              "note": "3 × 10–12 · Front + side delts",
+              "src": "anim/2137.jpg?v=mxj0h2g2"
             },
             {
-              "id": "0285",
-              "label": "Dumbbell Alternate Biceps Curl",
-              "src": "anim/0285.jpg?v=mwvtz8x3"
+              "id": "0178",
+              "label": "Cable Lateral Raise",
+              "note": "3 × 15 each side · Side delts",
+              "src": "anim/0178.jpg?v=mxj0h2g2"
+            },
+            {
+              "id": "0019",
+              "label": "Triceps Machine (Assisted Dip)",
+              "note": "3 × 10–12 · Triceps · Replaces bench dips (easier on shoulders)",
+              "src": "anim/0019.jpg?v=mxj13g2r"
             },
             {
               "id": "0201",
-              "label": "Cable Pushdown",
-              "src": "anim/0201.jpg?v=mwvtz8x3"
+              "label": "Close-Grip Bar Pushdown",
+              "note": "3 × 12 · Triceps lateral head",
+              "src": "anim/0201.jpg?v=mxj0h2g2"
+            }
+          ]
+        },
+        {
+          "id": "pullb",
+          "name": "Pull B",
+          "dow": 5,
+          "focus": "Back thickness · traps · rear delts · brachialis · forearms",
+          "exercises": [
+            {
+              "id": "0027",
+              "label": "Barbell Bent-Over Row",
+              "note": "Wk A · 3 × 8–10 · Mid-back, lower back",
+              "src": "anim/0027.jpg?v=mxiqj3vh"
             },
             {
-              "id": "0060",
-              "label": "Barbell Lying Triceps Extension Skull Crusher",
-              "src": "anim/0060.jpg?v=mwvsaphn"
+              "id": "0327",
+              "label": "Chest-Supported Row",
+              "note": "3 × 10–12 · Rhomboids, mid-traps · No lower-back strain",
+              "src": "anim/0327.jpg?v=mxiqj3vh"
             },
             {
-              "id": "1399",
-              "label": "Bench Dip On Floor",
-              "src": "anim/1399.png?v=mwvtz8z2"
+              "id": "0193",
+              "label": "Half-Kneeling Single-Arm Cable Row",
+              "note": "3 × 12 each side · Mid-back · Pulley at chest height when kneeling, so the pull is straight back; no torso twist",
+              "src": "anim/0193.jpg?v=mxj27sfa"
             },
             {
-              "id": "0194",
-              "label": "Cable Overhead Triceps Extension (Rope Attachment)",
-              "src": "anim/0194.jpg?v=mwvso3px"
+              "id": "0406",
+              "label": "Shrugs",
+              "note": "3 × 12–15 · Upper traps",
+              "src": "anim/0406.jpg?v=mwvtjmy3"
             },
             {
-              "id": "1451",
-              "label": "Lever Seated Dip",
-              "src": "anim/1451.png?v=mwvtz90j"
+              "id": "c_face_pull",
+              "label": "Face Pull",
+              "note": "3 × 15 · Rear delts, rotator cuff · Posture work",
+              "src": "anim/c_face_pull.jpg?v=mwvt4q0v"
+            },
+            {
+              "id": "0313",
+              "label": "Hammer Dumbbell Curl",
+              "note": "3 × 12 · Brachialis, forearm",
+              "src": "anim/0313.jpg?v=mwvsaphn"
+            },
+            {
+              "id": "0070",
+              "label": "Preacher EZ-Bar Curl",
+              "note": "3 × 10–12 · Biceps short head · Or machine cable curl",
+              "src": "anim/0070.jpg?v=mwvsaphn"
+            },
+            {
+              "id": "0247",
+              "label": "Cable Wrist Curl",
+              "note": "2 × 15 · Forearm flexors · Finisher · or rope wrist roller on the pulley",
+              "src": "anim/0247.jpg?v=mxj27sfa"
+            }
+          ]
+        },
+        {
+          "id": "legsb",
+          "name": "Legs B + Core",
+          "dow": 6,
+          "focus": "Hamstrings · glutes · calves · core",
+          "exercises": [
+            {
+              "id": "0085",
+              "label": "Romanian Deadlift (RDL)",
+              "note": "3 × 8–10 · Hamstrings, glutes · Hips back, bar close to legs",
+              "src": "anim/0085.jpg?v=mxiqnf1i"
+            },
+            {
+              "id": "0739",
+              "label": "Leg Press (Feet High & Wide)",
+              "note": "3 × 10–12 · Glutes, hamstrings · Seat position 13",
+              "src": "anim/0739.jpg?v=mwvsaphn"
+            },
+            {
+              "id": "1460",
+              "label": "Walking Lunges",
+              "note": "3 × 10 each leg · Glutes, quads · Longer stride = more glutes",
+              "src": "anim/1460.jpg?v=mxiqnf1i"
+            },
+            {
+              "id": "0599",
+              "label": "Seated Leg Curl",
+              "note": "3 × 10–12 · Hamstrings · Lower slowly over 3 s",
+              "src": "anim/0599.jpg?v=mxiqnf1i"
+            },
+            {
+              "id": "0605",
+              "label": "Standing Calf Raise",
+              "note": "3 × 15 · Calves",
+              "src": "anim/0605.jpg?v=mxiqnf1i"
+            },
+            {
+              "id": "2135",
+              "label": "Plank",
+              "note": "Wk A · Core · 3 × 30–45 s · Anti-extension · Lower back flat",
+              "src": "anim/2135.jpg?v=mxj0mhop"
+            },
+            {
+              "id": "0472",
+              "label": "Hanging Knee Raise",
+              "note": "Wk A · Core · 3 × 12 · Lower abs",
+              "src": "anim/0472.jpg?v=mwvsaphn"
+            },
+            {
+              "id": "0979",
+              "label": "Pallof Press",
+              "note": "Wk A · Core · 3 × 12 each side · Obliques, anti-rotation",
+              "src": "anim/0979.jpg?v=mxj0mhop"
+            },
+            {
+              "id": "3544",
+              "label": "Side Plank",
+              "note": "Wk A · Core · 3 × 30 s each side · Obliques",
+              "src": "anim/3544.jpg?v=mxj0mhop"
             }
           ]
         }
@@ -228,265 +351,449 @@
       "name": "Week B",
       "days": [
         {
-          "id": "bpull",
-          "name": "Pull",
+          "id": "bpusha",
+          "name": "Push A",
+          "dow": 1,
+          "focus": "Upper chest · front delts · triceps long head",
           "exercises": [
             {
-              "id": "0150",
-              "label": "Lat Pulldown",
-              "src": "anim/0150.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0861",
-              "label": "Seated Cable Row",
-              "src": "anim/0861.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0293",
-              "label": "DB Bent-Over Row",
-              "src": "anim/0293.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0294",
-              "label": "Dumbbell Curl",
-              "src": "anim/0294.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0313",
-              "label": "Hammer Curl",
-              "src": "anim/0313.jpg?v=mwvsaphn"
-            }
-          ]
-        },
-        {
-          "id": "bpush",
-          "name": "Push",
-          "exercises": [
-            {
-              "id": "0025",
-              "label": "Bench Press",
-              "src": "anim/0025.jpg?v=mwvsaphn"
+              "id": "0757",
+              "label": "Smith Machine Incline Press",
+              "note": "3 × 8–10 · Upper chest · Bench at 30°; main lift",
+              "src": "anim/0757.jpg?v=mxj0o46x"
             },
             {
               "id": "0314",
-              "label": "Incline DB Press",
+              "label": "Incline Dumbbell Press",
+              "note": "3 × 10–12 · Upper chest · Wider range than Smith",
               "src": "anim/0314.jpg?v=mwvsaphn"
             },
             {
-              "id": "0308",
-              "label": "Dumbbell Fly",
-              "src": "anim/0308.jpg?v=mwvso3px"
+              "id": "0596",
+              "label": "Machine Chest Fly (Pec Deck)",
+              "note": "3 × 12–15 · Inner chest · Squeeze 1 s at the centre",
+              "src": "anim/0596.jpg?v=mxj0h2g2"
             },
-            {
-              "id": "0241",
-              "label": "Triceps Pushdown",
-              "src": "anim/0241.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0194",
-              "label": "Overhead Rope Extension",
-              "src": "anim/0194.jpg?v=mwvso3px"
-            }
-          ]
-        },
-        {
-          "id": "bshoulders",
-          "name": "Shoulders & Core",
-          "exercises": [
             {
               "id": "0405",
-              "label": "Seated DB Shoulder Press",
+              "label": "Dumbbell Shoulder Press",
+              "note": "3 × 10–12 · Front delts · Upright bench · go 10–15% lighter; inclines pre-tire the delts",
               "src": "anim/0405.jpg?v=mwvsaphn"
             },
             {
               "id": "0334",
-              "label": "Lateral Raise",
+              "label": "Dumbbell Lateral Raise",
+              "note": "3 × 15 · Side delts · Elbows slightly bent",
               "src": "anim/0334.jpg?v=mwvsaphn"
             },
             {
-              "id": "0310",
-              "label": "Front Raise",
-              "src": "anim/0310.jpg?v=mwvsmofb"
+              "id": "2188",
+              "label": "DB Behind-Head Extension",
+              "note": "Wk B · 3 × 12 · Triceps long head",
+              "src": "anim/2188.jpg?v=mxj0x27e"
             },
             {
-              "id": "0203",
-              "label": "Rear Delt Rope Row",
-              "src": "anim/0203.jpg?v=mwvsaphn"
+              "id": "0200",
+              "label": "Rope Pushdown",
+              "note": "3 × 12 · Triceps · Spread the rope at the bottom",
+              "src": "anim/0200.jpg?v=mxj0h2g2"
             },
             {
-              "id": "c_face_pull",
-              "label": "Face Pull",
-              "note": "Rope at face height. Pull to your forehead, elbows high, squeeze the rear delts.",
-              "src": "anim/c_face_pull.jpg?v=mwvt4q0v"
-            },
-            {
-              "id": "0472",
-              "label": "Hanging Leg Raise",
-              "src": "anim/0472.jpg?v=mwvsaphn"
-            },
-            {
-              "id": "0687",
-              "label": "Russian Twist",
-              "src": "anim/0687.jpg?v=mwvsaphn"
+              "id": "0662",
+              "label": "Push-Ups",
+              "note": "Finisher · Chest · As many clean reps as you can",
+              "src": "anim/0662.jpg?v=mxj0yltb"
             }
           ]
         },
         {
-          "id": "blegs",
-          "name": "Legs",
+          "id": "bpull",
+          "name": "Pull A",
+          "dow": 2,
+          "focus": "Back width (lats) · rear delts · biceps · forearms",
           "exercises": [
             {
-              "id": "0043",
-              "label": "Back Squat",
-              "src": "anim/0043.jpg?v=mwvsaphn"
+              "id": "0017",
+              "label": "Assisted Pull-Ups",
+              "note": "3 × 8–10 · Lats",
+              "src": "anim/0017.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0150",
+              "label": "Wide-Grip Lat Pulldown",
+              "note": "3 × 10–12 · Upper lats · To the front, never behind the neck",
+              "src": "anim/0150.jpg?v=mwvsaphn"
+            },
+            {
+              "id": "0292",
+              "label": "One-Arm Dumbbell Row",
+              "note": "3 × 10 each side · Lower lats · Row toward the pocket",
+              "src": "anim/0292.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0237",
+              "label": "Straight-Arm Rope Pulldown",
+              "note": "3 × 12–15 · Lat isolation · Arms nearly straight throughout",
+              "src": "anim/0237.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0602",
+              "label": "Reverse Pec Deck",
+              "note": "3 × 15 · Rear delts · Posture work",
+              "src": "anim/0602.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0285",
+              "label": "Alternate Dumbbell Curl",
+              "note": "3 × 12 · Biceps · Turn palm up as you lift",
+              "src": "anim/0285.jpg?v=mxj100p1"
+            },
+            {
+              "id": "0868",
+              "label": "Cable Curl",
+              "note": "3 × 12 · Biceps · Constant tension",
+              "src": "anim/0868.jpg?v=mxj100p1"
+            },
+            {
+              "id": "0080",
+              "label": "Reverse Curl",
+              "note": "2 × 15 · Forearms (brachioradialis) · Finisher",
+              "src": "anim/0080.jpg?v=mxj100p1"
+            }
+          ]
+        },
+        {
+          "id": "blegsa",
+          "name": "Legs A",
+          "dow": 3,
+          "focus": "Quads · inner/outer thigh · calves",
+          "exercises": [
+            {
+              "id": "0770",
+              "label": "Smith Machine Squat",
+              "note": "3 × 8–10 · Quads, glutes · Feet parallel, slightly forward; full depth",
+              "src": "anim/0770.jpg?v=mxiqnf1i"
             },
             {
               "id": "0739",
-              "label": "Leg Press",
+              "label": "Leg Press (Feet Low & Narrow)",
+              "note": "3 × 10–12 · Quads · Seat position 13",
               "src": "anim/0739.jpg?v=mwvsaphn"
             },
             {
               "id": "0585",
               "label": "Leg Extension",
+              "note": "3 × 12–15 · Quads · Seat position 5; hold 1 s at top",
               "src": "anim/0585.jpg?v=mwvsaphn"
             },
             {
-              "id": "0586",
-              "label": "Lying Leg Curl",
-              "src": "anim/0586.jpg?v=mwvsaphn"
+              "id": "0599",
+              "label": "Seated Leg Curl",
+              "note": "3 × 12 · Hamstrings",
+              "src": "anim/0599.jpg?v=mxiqnf1i"
             },
             {
-              "id": "1459",
-              "label": "DB Romanian Deadlift",
-              "src": "anim/1459.jpg?v=mwvsaphn"
+              "id": "0597",
+              "label": "Abductor Machine",
+              "note": "Wk B · 3 × 15 · Glute medius",
+              "src": "anim/0597.jpg?v=mxiqnf1i"
             },
             {
-              "id": "0088",
-              "label": "Seated Calf Raise",
-              "src": "anim/0088.jpg?v=mwvsaphn"
+              "id": "0605",
+              "label": "Standing Calf Raise",
+              "note": "3 × 15 · Calves · Pause 2 s at the bottom stretch",
+              "src": "anim/0605.jpg?v=mxiqnf1i"
             }
           ]
         },
         {
-          "id": "barms",
-          "name": "Arms & Core",
+          "id": "bpushb",
+          "name": "Push B",
+          "dow": 4,
+          "focus": "Lower/mid chest · side delts · triceps lateral head",
           "exercises": [
             {
-              "id": "0070",
-              "label": "Preacher Curl",
-              "src": "anim/0070.jpg?v=mwvsaphn"
+              "id": "0289",
+              "label": "Flat Dumbbell Press",
+              "note": "Wk B · 3 × 8–10 · Mid chest · Heaviest press of the week",
+              "src": "anim/0289.jpg?v=mxj0h2g2"
             },
             {
-              "id": "0060",
-              "label": "Skull Crusher",
-              "src": "anim/0060.jpg?v=mwvsaphn"
+              "id": "0753",
+              "label": "Smith Machine Decline Press",
+              "note": "3 × 8–10 · Lower chest",
+              "src": "anim/0753.jpg?v=mxj0o46x"
+            },
+            {
+              "id": "0308",
+              "label": "Dumbbell Fly",
+              "note": "Wk B · 3 × 12 · Inner chest",
+              "src": "anim/0308.jpg?v=mxj0mhop"
+            },
+            {
+              "id": "2137",
+              "label": "Arnold Press",
+              "note": "3 × 10–12 · Front + side delts",
+              "src": "anim/2137.jpg?v=mxj0h2g2"
+            },
+            {
+              "id": "0178",
+              "label": "Cable Lateral Raise",
+              "note": "3 × 15 each side · Side delts",
+              "src": "anim/0178.jpg?v=mxj0h2g2"
+            },
+            {
+              "id": "0019",
+              "label": "Triceps Machine (Assisted Dip)",
+              "note": "3 × 10–12 · Triceps · Replaces bench dips (easier on shoulders)",
+              "src": "anim/0019.jpg?v=mxj13g2r"
+            },
+            {
+              "id": "0201",
+              "label": "Close-Grip Bar Pushdown",
+              "note": "3 × 12 · Triceps lateral head",
+              "src": "anim/0201.jpg?v=mxj0h2g2"
+            }
+          ]
+        },
+        {
+          "id": "bpullb",
+          "name": "Pull B",
+          "dow": 5,
+          "focus": "Back thickness · traps · rear delts · brachialis · forearms",
+          "exercises": [
+            {
+              "id": "0032",
+              "label": "Deadlift",
+              "note": "Wk B · 3 × 6–8 · Mid-back, lower back · Form checked by trainer first",
+              "src": "anim/0032.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0327",
+              "label": "Chest-Supported Row",
+              "note": "3 × 10–12 · Rhomboids, mid-traps · No lower-back strain",
+              "src": "anim/0327.jpg?v=mxiqj3vh"
+            },
+            {
+              "id": "0193",
+              "label": "Half-Kneeling Single-Arm Cable Row",
+              "note": "3 × 12 each side · Mid-back · Pulley at chest height when kneeling, so the pull is straight back; no torso twist",
+              "src": "anim/0193.jpg?v=mxj27sfa"
+            },
+            {
+              "id": "0406",
+              "label": "Shrugs",
+              "note": "3 × 12–15 · Upper traps",
+              "src": "anim/0406.jpg?v=mwvtjmy3"
+            },
+            {
+              "id": "c_face_pull",
+              "label": "Face Pull",
+              "note": "3 × 15 · Rear delts, rotator cuff · Posture work",
+              "src": "anim/c_face_pull.jpg?v=mwvt4q0v"
             },
             {
               "id": "0313",
-              "label": "Hammer Curl",
+              "label": "Hammer Dumbbell Curl",
+              "note": "3 × 12 · Brachialis, forearm",
               "src": "anim/0313.jpg?v=mwvsaphn"
             },
             {
-              "id": "0259",
-              "label": "Close-Grip Push-Up",
-              "src": "anim/0259.jpg?v=mwvsaphn"
+              "id": "0070",
+              "label": "Preacher EZ-Bar Curl",
+              "note": "3 × 10–12 · Biceps short head · Or machine cable curl",
+              "src": "anim/0070.jpg?v=mwvsaphn"
+            },
+            {
+              "id": "0247",
+              "label": "Cable Wrist Curl",
+              "note": "2 × 15 · Forearm flexors · Finisher · or rope wrist roller on the pulley",
+              "src": "anim/0247.jpg?v=mxj27sfa"
+            }
+          ]
+        },
+        {
+          "id": "blegsb",
+          "name": "Legs B + Core",
+          "dow": 6,
+          "focus": "Hamstrings · glutes · calves · core",
+          "exercises": [
+            {
+              "id": "0085",
+              "label": "Romanian Deadlift (RDL)",
+              "note": "3 × 8–10 · Hamstrings, glutes · Hips back, bar close to legs",
+              "src": "anim/0085.jpg?v=mxiqnf1i"
+            },
+            {
+              "id": "0739",
+              "label": "Leg Press (Feet High & Wide)",
+              "note": "3 × 10–12 · Glutes, hamstrings · Seat position 13",
+              "src": "anim/0739.jpg?v=mwvsaphn"
+            },
+            {
+              "id": "1460",
+              "label": "Walking Lunges",
+              "note": "3 × 10 each leg · Glutes, quads · Longer stride = more glutes",
+              "src": "anim/1460.jpg?v=mxiqnf1i"
+            },
+            {
+              "id": "0599",
+              "label": "Seated Leg Curl",
+              "note": "3 × 10–12 · Hamstrings · Lower slowly over 3 s",
+              "src": "anim/0599.jpg?v=mxiqnf1i"
+            },
+            {
+              "id": "0605",
+              "label": "Standing Calf Raise",
+              "note": "3 × 15 · Calves",
+              "src": "anim/0605.jpg?v=mxiqnf1i"
             },
             {
               "id": "0276",
               "label": "Dead Bug",
+              "note": "Wk B · Core · 3 × 12 · Anti-extension · Lower back flat",
               "src": "anim/0276.jpg?v=mwvsaphn"
+            },
+            {
+              "id": "0872",
+              "label": "Reverse Crunch",
+              "note": "Wk B · Core · 3 × 12 · Lower abs",
+              "src": "anim/0872.jpg?v=mxj0mhop"
+            },
+            {
+              "id": "c_cable_woodchop",
+              "label": "Cable Woodchop",
+              "note": "Wk B · Core · 3 × 12 each side · Obliques, anti-rotation",
+              "src": "anim/c_cable_woodchop.jpg?v=mxj0mhop"
+            },
+            {
+              "id": "0175",
+              "label": "Cable Crunch",
+              "note": "Wk B · Core · 3 × 15 · Upper abs",
+              "src": "anim/0175.jpg?v=mxj0mhop"
             }
           ]
         }
       ]
     }
   ],
+  "rules": [
+    "Week A / Week B: alternate every week. Exercises marked Wk A / Wk B swap; everything else repeats.",
+    "Warm-up: 5 min easy cardio + 2 × 15 band pull-aparts (upper days) or bodyweight squats (leg days).",
+    "Rest: 90–120 s after compound lifts, 60 s after isolation.",
+    "Progression: when all 3 sets hit the top of the rep range, add weight next session.",
+    "Legs (twice a week): stop about 2 reps short of failure so you recover for the second session.",
+    "Core: only after legs, never before (RDL safety).",
+    "Cardio: 10–15 min at the end of 2–3 sessions a week.",
+    "Recovery: 7+ hours sleep; protein close to 100–120 g a day.",
+    "Deadlift: learn it with the trainer watching before loading heavy."
+  ],
   "img": {
-    "1391": "1391.jpg",
-    "1399": "1399.png",
-    "1451": "1451.png",
-    "1459": "1459.jpg",
-    "1630": "1630.jpg",
+    "1460": "1460.jpg",
+    "2135": "2135.jpg",
+    "2137": "2137.jpg",
+    "2144": "2144.jpg",
+    "2188": "2188.jpg",
+    "3544": "3544.jpg",
     "c_face_pull": "c_face_pull.jpg",
-    "0150": "0150.jpg",
-    "0861": "0861.jpg",
-    "0293": "0293.jpg",
-    "0294": "0294.jpg",
-    "0313": "0313.jpg",
-    "0025": "0025.jpg",
+    "c_cable_woodchop": "c_cable_woodchop.jpg",
+    "0757": "0757.jpg",
     "0314": "0314.jpg",
-    "0308": "0308.jpg",
-    "0241": "0241.jpg",
-    "0194": "0194.jpg",
+    "0596": "0596.jpg",
     "0405": "0405.jpg",
-    "0326": "0326.jpg",
     "0334": "0334.jpg",
-    "0120": "0120.jpg",
-    "0767": "0767.jpg",
-    "0406": "0406.jpg",
-    "0750": "0750.jpg",
+    "0194": "0194.jpg",
+    "0200": "0200.jpg",
+    "0662": "0662.jpg",
+    "0017": "0017.jpg",
+    "0150": "0150.jpg",
+    "0292": "0292.jpg",
+    "0237": "0237.jpg",
+    "0602": "0602.jpg",
+    "0285": "0285.jpg",
+    "0868": "0868.jpg",
+    "0080": "0080.jpg",
+    "0770": "0770.jpg",
     "0739": "0739.jpg",
     "0585": "0585.jpg",
     "0599": "0599.jpg",
-    "0206": "0206.jpg",
-    "0070": "0070.jpg",
-    "0285": "0285.jpg",
+    "0598": "0598.jpg",
+    "0605": "0605.jpg",
+    "0025": "0025.jpg",
+    "0753": "0753.jpg",
+    "0178": "0178.jpg",
+    "0019": "0019.jpg",
     "0201": "0201.jpg",
-    "0060": "0060.jpg",
-    "0310": "0310.jpg",
-    "0203": "0203.jpg",
+    "0027": "0027.jpg",
+    "0327": "0327.jpg",
+    "0193": "0193.jpg",
+    "0406": "0406.jpg",
+    "0313": "0313.jpg",
+    "0070": "0070.jpg",
+    "0247": "0247.jpg",
+    "0085": "0085.jpg",
     "0472": "0472.jpg",
-    "0687": "0687.jpg",
-    "0043": "0043.jpg",
-    "0586": "0586.jpg",
-    "0088": "0088.jpg",
-    "0259": "0259.jpg",
+    "0979": "0979.jpg",
+    "0597": "0597.jpg",
+    "0289": "0289.jpg",
+    "0308": "0308.jpg",
+    "0032": "0032.jpg",
     "0276": "0276.jpg",
-    "0597": "0597.png",
-    "0763": "0763.png"
+    "0872": "0872.jpg",
+    "0175": "0175.jpg"
   },
   "imgVer": {
-    "1391": "mwvu3q1y",
-    "1399": "mwvtz8z2",
-    "1451": "mwvtz90j",
-    "1459": "mwvsaphn",
-    "1630": "mwvtz8x3",
+    "1460": "mxiqnf1i",
+    "2135": "mxj0mhop",
+    "2137": "mxj0h2g2",
+    "2144": "mxj0mhop",
+    "2188": "mxj0x27e",
+    "3544": "mxj0mhop",
     "c_face_pull": "mwvt4q0v",
-    "0150": "mwvsaphn",
-    "0861": "mwvsaphn",
-    "0293": "mwvsaphn",
-    "0294": "mwvsaphn",
-    "0313": "mwvsaphn",
-    "0025": "mwvsaphn",
+    "c_cable_woodchop": "mxj0mhop",
+    "0757": "mxj0o46x",
     "0314": "mwvsaphn",
-    "0308": "mwvso3px",
-    "0241": "mwvsaphn",
-    "0194": "mwvso3px",
+    "0596": "mxj0h2g2",
     "0405": "mwvsaphn",
-    "0326": "mwvt2af3",
     "0334": "mwvsaphn",
-    "0120": "mwvtjmy3",
-    "0767": "mwvtjmy3",
-    "0406": "mwvtjmy3",
-    "0750": "mwvu3q1y",
+    "0194": "mwvso3px",
+    "0200": "mxj0h2g2",
+    "0662": "mxj0yltb",
+    "0017": "mxiqj3vh",
+    "0150": "mwvsaphn",
+    "0292": "mxiqj3vh",
+    "0237": "mxiqj3vh",
+    "0602": "mxiqj3vh",
+    "0285": "mxj100p1",
+    "0868": "mxj100p1",
+    "0080": "mxj100p1",
+    "0770": "mxiqnf1i",
     "0739": "mwvsaphn",
     "0585": "mwvsaphn",
-    "0599": "mwvu3q1y",
-    "0206": "mwvtz8x3",
+    "0599": "mxiqnf1i",
+    "0598": "mxiqnf1i",
+    "0605": "mxiqnf1i",
+    "0025": "mxj0mhop",
+    "0753": "mxj0o46x",
+    "0178": "mxj0h2g2",
+    "0019": "mxj13g2r",
+    "0201": "mxj0h2g2",
+    "0027": "mxiqj3vh",
+    "0327": "mxiqj3vh",
+    "0193": "mxj27sfa",
+    "0406": "mwvtjmy3",
+    "0313": "mwvsaphn",
     "0070": "mwvsaphn",
-    "0285": "mwvtz8x3",
-    "0201": "mwvtz8x3",
-    "0060": "mwvsaphn",
-    "0310": "mwvsmofb",
-    "0203": "mwvsaphn",
+    "0247": "mxj27sfa",
+    "0085": "mxiqnf1i",
     "0472": "mwvsaphn",
-    "0687": "mwvsaphn",
-    "0043": "mwvsaphn",
-    "0586": "mwvsaphn",
-    "0088": "mwvsaphn",
-    "0259": "mwvsaphn",
+    "0979": "mxj0mhop",
+    "0597": "mxiqnf1i",
+    "0289": "mxj0h2g2",
+    "0308": "mxj0mhop",
+    "0032": "mxiqj3vh",
     "0276": "mwvsaphn",
-    "0597": "mwvu3q58",
-    "0763": "mwvu3q72"
+    "0872": "mxj0mhop",
+    "0175": "mxj0mhop"
   }
 }

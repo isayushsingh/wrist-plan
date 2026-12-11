@@ -612,6 +612,20 @@ EX.ohext = {
     this.cable(this.pulleyP, c); setMuscle(p);
   },
 };
+// Seated dumbbell overhead extension: one dumbbell held in both hands, lowered behind the head, elbows pointing up.
+EX['ohext-db'] = {
+  muscles: [['triceps'], ['delts']], cam: { dir: V(1, 0.22, 0.4), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [1.2, 0, 1], [0.3, 1, 1], [0.9, 1, 0]]),
+  setup() { scene.add(this.seat = seatWithBack(0.45, -0.2, 0.22, 1.25, 0.02)); this.db = dumbbell(); scene.add(this.db); },
+  fit() { return [this.seat, this.db]; },
+  pose(p) {
+    setHips(V(0, 0.6, -0.1), qE(-0.02)); sitLegs(0.4); rotLocal('neck', 0.05);
+    const mid = sho('L').add(sho('R')).multiplyScalar(0.5);
+    const c = vlerp(mid.clone().add(V(0, 0.16, -0.24)), mid.clone().add(V(0, 0.6, -0.02)), p), pts = [];
+    for (const [s, sx] of SIDES) { grip(s, c.clone().add(V(sx * 0.045, 0, 0)), V(-sx * 0.4, 1, 0).normalize(), V(sx * 0.25, 0.4, 1)); pts.push(palm(s)); }
+    place(this.db, pts[0].clone().add(pts[1]).multiplyScalar(0.5).add(V(0, 0.06, 0)), V(0, 1, 0)); setMuscle(p);
+  },
+};
 EX.skull = {
   muscles: [['triceps'], []], cam: { dir: V(0.78, 0.42, 1), fov: 28 },
   tl: timeline([[0.3, 0, 0], [1.3, 0, 1], [0.15, 1, 1], [0.9, 1, 0]]),
@@ -626,6 +640,68 @@ EX.skull = {
       leg(s, V(sx * 0.27, 0.095, 0.86), V(sx * 0.35, 1, 0.2), flatToe(sx, 0.15));
     }
     place(this.bar, pts[0].clone().add(pts[1]).multiplyScalar(0.5), pts[0].clone().sub(pts[1])); setMuscle(1 - p);
+  },
+};
+// Standing bar curl, elbows pinned at the sides. cable: straight bar from a low pulley (palms up); reverse: barbell, palms down.
+function barCurl(cable) {
+  return {
+    muscles: cable ? [['biceps'], ['forearms']] : [['forearms', 'biceps'], []], cam: { dir: cable ? V(1, 0.16, 0.62) : V(0.55, 0.2, 1), fov: 28 },
+    tl: timeline([[0.35, 0, 0], [0.95, 0, 1], [0.35, 1, 1], [1.45, 1, 0]]),
+    setup() {
+      this.bar = cable ? handleBar(0.42) : barbell(0.11); if (!cable) this.bar.scale.set(0.62, 1, 1); scene.add(this.bar);
+      if (cable) cableStandSetup(this, V(0, 0.14, 0.5), 0.58);
+    },
+    fit() { return cable ? [this.col, this.bar] : [this.bar]; },
+    pose(p) {
+      setHips(V(0, 0.975, -0.035), qE(cable ? -0.04 : 0)); rotLocal('Spine02', -0.035 * p); stand();
+      const pts = [];
+      for (const [s, sx] of SIDES) {
+        const elbow = sho(s).add(V(sx * 0.02, -0.245, -0.02 - 0.02 * p)), ang = lerp(-0.1, cable ? 2.2 : 2.0, p);
+        const P = elbow.clone().add(V(0, -Math.cos(ang), Math.sin(ang)).multiplyScalar(R.limb[s].b + 0.11)); P.x = sx * 0.17;
+        const front = V(0, Math.sin(ang), Math.cos(ang));
+        grip(s, P, cable ? front : front.clone().negate(), V(sx * 0.15, -0.25, -1)); pts.push(palm(s));
+      }
+      const c = pts[0].clone().add(pts[1]).multiplyScalar(0.5);
+      place(this.bar, c, V(1, 0, 0)); if (cable) this.cable(this.pulleyP, c); setMuscle(p);
+    },
+  };
+}
+EX['curl-cable'] = barCurl(true);
+EX['curl-reverse'] = barCurl(false);
+// Cable wrist curl: seated, leaning over the thighs, forearms resting just past the knees, wrists curl a bar from a low pulley.
+EX.wristcurl = {
+  muscles: [['forearms'], []], cam: { dir: V(1, 0.3, 0.5), fov: 26 },
+  tl: timeline([[0.3, 0, 0], [0.7, 0, 1], [0.35, 1, 1], [1.0, 1, 0]]),
+  setup() { scene.add(this.bench = flatBench(-0.75, 0.12)); cableStandSetup(this, V(0, 0.14, 0.82), 0.9); this.bar = handleBar(0.34); scene.add(this.bar); },
+  fit() { return [this.bench, this.col]; },
+  pose(p) {
+    setHips(V(0, 0.56, -0.08), qE(0.62)); rotLocal('neck', -0.35); sitLegs(0.36, 0.17);
+    const ang = lerp(-0.95, 0.75, p), fd = V(0, Math.sin(ang), Math.cos(ang)), pts = [];
+    for (const [s, sx] of SIDES) {
+      const k = wpos(s === 'L' ? 'LeftLeg' : 'RightLeg'), W = k.clone().add(V(-sx * 0.03, 0.08, 0.06));
+      const pn = V(0, Math.cos(ang), -Math.sin(ang));
+      solveLimb(s, W, V(sx * 0.2, -1, -0.4)); setHand(s, fd, pn); pts.push(palm(s));
+    }
+    const c = pts[0].clone().add(pts[1]).multiplyScalar(0.5);
+    place(this.bar, c, V(1, 0, 0)); this.cable(this.pulleyP, c); setMuscle(p);
+  },
+};
+// Half-kneeling single-arm cable row: right knee down, left foot forward, chest-height pulley, right arm rows straight back.
+EX['row-kneel'] = {
+  muscles: [['lats', 'traps'], ['biceps']], cam: { dir: V(-0.9, 0.28, 0.55), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.35, 1, 1], [1.2, 1, 0]]),
+  setup() { cableStandSetup(this, V(-0.12, 1.02, 0.95), 1.03); this.h = handleBar(0.12); scene.add(this.h); },
+  fit() { return [this.col]; },
+  pose(p) {
+    setHips(V(0, 0.6, -0.05), qE(0.05, 0.12 * p)); rotLocal('neck', -0.05);
+    const hj = wpos('RightUpLeg');
+    leg('R', V(-0.13, 0.1, hj.z - 0.42), V(0, -0.2, 1), V(0, -0.5, -1).normalize(), V(0, 1, -0.5).normalize());
+    leg('L', V(0.16, 0.095, 0.48), V(0.05, 0.3, 1), flatToe(1));
+    const S = sho('R'), fwd = S.clone().add(V(0.04, -0.04, 0.56)), back = S.clone().add(V(-0.02, -0.16, 0.14));
+    grip('R', vlerp(fwd, back, p), V(1, 0, 0), V(-0.35, -0.2, -1)); const pm = palm('R');
+    place(this.h, pm, V(0, 1, 0)); this.cable(this.pulleyP, pm);
+    grip('L', wpos('LeftLeg').add(V(0, 0.07, 0.02)), V(0, -1, 0), V(1, 0.2, -0.2));
+    setMuscle(p);
   },
 };
 EX['curl-hammer'] = {
@@ -720,6 +796,101 @@ EX['crossover-up'] = {
       const S = sho(s), low = S.clone().add(V(sx * 0.33, -0.5, 0.12)), high = S.clone().add(V(-sx * 0.16, 0.02, 0.48));
       const g = grip(s, vlerp(low, high, p), V(0, 0.75, 0.65), V(sx * 0.6, -1, -0.3));
       const i = s === 'L' ? 0 : 1, pm = palm(s); place(this.h[i], pm, g.axis); this.cab[i](V(sx * 0.9, 0.32, -0.05), pm);
+    }
+    setMuscle(p);
+  },
+};
+// Pec deck: seated against the back pad, handles swing from wide open to together in front of the chest.
+EX.pecdeck = {
+  muscles: [['chest'], ['delts']], cam: { dir: V(0.75, 0.35, 1), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.45, 1, 1], [1.3, 1, 0]]),
+  setup() {
+    scene.add(this.seat = seatWithBack(0.45, -0.2, 0.22, 1.45, 0.06));
+    const g = new THREE.Group();
+    g.add(box(0.1, 1.95, 0.1, M.frame, V(0, 0.975, -0.42))); g.add(box(0.5, 0.07, 0.07, M.frame, V(0, 1.9, -0.24))); g.add(box(0.07, 0.07, 0.2, M.frame, V(0, 1.9, -0.33)));
+    g.add(box(0.5, 0.04, 0.5, M.frame, V(0, 0.02, -0.42)));
+    scene.add(this.mach = shadowed(g));
+    this.h = [handleBar(0.16), handleBar(0.16)]; this.h.forEach((h) => scene.add(h));
+    this.arm = [0, 1, 2, 3].map(() => cylBetween(V(), V(0, 1, 0), 0.02, M.frame)); this.arm.forEach((a) => scene.add(a));
+  },
+  fit() { return [this.seat, this.mach]; },
+  pose(p) {
+    setHips(V(0, 0.6, -0.1), qE(-0.06)); sitLegs(0.4); rotLocal('neck', 0.04);
+    for (const [s, sx] of SIDES) {
+      const S = sho(s), a = lerp(1.45, 0.14, p), r = 0.56, i = s === 'L' ? 0 : 1;
+      grip(s, S.clone().add(V(sx * Math.sin(a) * r, -0.04, Math.cos(a) * r)), V(-sx * Math.cos(a), 0, Math.sin(a)), V(sx * 0.6, -0.2, -0.5));
+      const pm = palm(s); place(this.h[i], pm, V(0, 1, 0));
+      const top = pm.clone().add(V(0, 0.08, 0)), piv = V(sx * 0.2, 1.88, -0.24), elb = V(piv.x, top.y, piv.z);
+      [[piv, elb], [elb, top]].forEach(([u, v], k) => { const c = this.arm[i * 2 + k], d = v.clone().sub(u); c.scale.set(1, d.length(), 1); c.position.copy(u.clone().add(d.clone().multiplyScalar(0.5))); c.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); });
+    }
+    setMuscle(p);
+  },
+};
+// High-to-low cable crossover: high pulleys, slight forward lean, hands sweep down and meet in front of the hips.
+EX.crossover = {
+  muscles: [['chest'], ['delts']], cam: { dir: V(0.45, 0.22, 1), fov: 30 },
+  tl: timeline([[0.3, 0, 0], [1.0, 0, 1], [0.35, 1, 1], [1.3, 1, 0]]),
+  setup() {
+    this.cols = [cableColumn(0.95, -0.05, 2.3, V(0.9, 2.08, -0.05)), cableColumn(-0.95, -0.05, 2.3, V(-0.9, 2.08, -0.05))]; this.cols.forEach((c) => scene.add(c));
+    this.cab = [cableLine(), cableLine()]; this.h = [handleBar(0.12), handleBar(0.12)]; this.h.forEach((h) => scene.add(h));
+  },
+  fit() { return this.cols; },
+  pose(p) {
+    setHips(V(0, 0.95, 0), qE(0.3)); rotLocal('neck', -0.22);
+    leg('L', V(0.13, 0.095, 0.26), V(0.05, 0, 1), flatToe(1)); leg('R', V(-0.14, 0.12, -0.3), V(-0.05, -0.3, 1), V(-0.1, -1, 0.6).normalize());
+    for (const [s, sx] of SIDES) {
+      const S = sho(s), high = S.clone().add(V(sx * 0.48, 0.12, 0.02)), low = S.clone().add(V(-sx * 0.06, -0.5, 0.36));
+      const g = grip(s, vlerp(high, low, p), vlerp(V(0, -0.4, 0.9), V(-sx * 0.6, -0.5, 0.6), p).normalize(), V(sx * 0.8, 0.3, -0.4));
+      const i = s === 'L' ? 0 : 1, pm = palm(s); place(this.h[i], pm, g.axis); this.cab[i](V(sx * 0.9, 2.08, -0.05), pm);
+    }
+    setMuscle(p);
+  },
+};
+// Assisted dip machine: kneeling on the counterweight pad, slight forward lean for the chest, lower until the elbows are at 90°.
+EX.dip = {
+  muscles: [['chest', 'triceps'], ['delts']], cam: { dir: V(0.9, 0.18, 0.75), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [1.3, 0, 1], [0.25, 1, 1], [0.9, 1, 0]]),
+  setup() {
+    const g = new THREE.Group();
+    for (const [, sx] of SIDES) {
+      g.add(cylBetween(V(sx * 0.27, 1.22, -0.05), V(sx * 0.27, 1.22, 0.38), 0.018, M.steel));
+      g.add(box(0.08, 2.1, 0.08, M.frame, V(sx * 0.56, 1.05, -0.3))); g.add(box(0.08, 0.05, 0.9, M.frame, V(sx * 0.56, 0.025, -0.15)));
+      g.add(cylBetween(V(sx * 0.27, 1.22, -0.05), V(sx * 0.56, 1.22, -0.3), 0.022, M.frame));
+    }
+    scene.add(this.rig = shadowed(g));
+    this.pad = shadowed(roundedBox(0.44, 0.07, 0.36, 0.03, M.leather)); scene.add(this.pad);
+    this.padArm = cylBetween(V(), V(0, 1, 0), 0.025, M.frame); scene.add(this.padArm);
+  },
+  fit() { return [this.rig]; },
+  pose(p) {
+    setHips(V(0, lerp(1.33, 1.08, p), lerp(-0.05, -0.12, p)), qE(lerp(0.12, 0.34, p))); rotLocal('neck', -0.15);
+    const kn = [];
+    for (const [s, sx] of SIDES) {
+      grip(s, V(sx * 0.27, 1.22, 0.12), V(0, -1, 0), V(sx * 0.35, 0.1, -1));
+      const hip = wpos(s === 'L' ? 'LeftUpLeg' : 'RightUpLeg');
+      leg(s, hip.clone().add(V(sx * 0.02, -0.36, -0.36)), V(0, 0, 1), V(0, -0.35, -1).normalize(), V(0, 1, -0.3).normalize());
+      kn.push(wpos(s === 'L' ? 'LeftLeg' : 'RightLeg'), wpos(FOOT[s]));
+    }
+    const c = kn.reduce((a, b) => a.add(b), V()).multiplyScalar(1 / kn.length).add(V(0, -0.07, 0));
+    this.pad.position.copy(c);
+    const piv = V(0, 0.4, -0.7), d = c.clone().add(V(0, -0.03, 0)).sub(piv);
+    this.padArm.scale.set(1, d.length(), 1); this.padArm.position.copy(piv.clone().add(d.clone().multiplyScalar(0.5))); this.padArm.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    setMuscle(p);
+  },
+};
+// Dumbbell kickback: hinged over, upper arms pinned to the sides, forearms swing from hanging to straight back.
+EX.kickback = {
+  muscles: [['triceps'], ['delts']], cam: { dir: V(1, 0.25, 0.2), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.8, 0, 1], [0.4, 1, 1], [1.2, 1, 0]]),
+  setup() { this.db = [dumbbell(), dumbbell()]; this.db.forEach((d) => scene.add(d)); }, fit() { return this.db; },
+  pose(p) {
+    setHips(V(0, 0.9, -0.15), qE(1.0)); rotLocal('neck', -0.5); rotLocal('Head', -0.15);
+    for (const [s, sx] of SIDES) leg(s, V(sx * 0.15, 0.095, 0.02), V(sx * 0.15, 0, 1), flatToe(sx, 0.15));
+    for (const [s, sx] of SIDES) {
+      const elbow = sho(s).add(V(sx * 0.03, 0.02, -R.limb[s].a)), ang = lerp(0.15, 1.5, p);
+      const P = elbow.clone().add(V(0, -Math.cos(ang), -Math.sin(ang)).multiplyScalar(R.limb[s].b + 0.11));
+      const g = grip(s, P, V(-sx, 0, 0), V(0, 1, 0.3));
+      place(this.db[s === 'L' ? 0 : 1], palm(s), g.axis);
     }
     setMuscle(p);
   },
@@ -949,6 +1120,53 @@ EX.shrug = {
     setMuscle(p);
   },
 };
+// Smith machine bench press on an incline (ang > 0) or decline (ang < 0) bench: bar runs straight up and down on rails.
+function smithBench(ang) {
+  const decline = ang < 0;
+  return {
+    muscles: [['chest'], ['delts', 'triceps']], cam: { dir: V(0.9, 0.38, 0.85), fov: 28 },
+    tl: timeline([[0.4, 0, 0], [1.4, 0, 1], [0.15, 1, 1], [1.0, 1, 0]]),
+    setup() {
+      const spine = V(0, Math.cos(-Math.PI / 2 + ang), Math.sin(-Math.PI / 2 + ang)), back = V(0, Math.sin(-Math.PI / 2 + ang), -Math.cos(-Math.PI / 2 + ang));
+      this.q = qE(-Math.PI / 2 + ang); this.hip = decline ? V(0, 0.66, 0.3) : V(0, 0.6, 0.27); this.spine = spine; this.front = back.clone().negate();
+      const h = this.hip.clone().add(back.clone().multiplyScalar(0.12)), g = new THREE.Group();
+      g.add(padBetween(h.clone().add(spine.clone().multiplyScalar(-0.08)), h.clone().add(spine.clone().multiplyScalar(0.8)), 0.3, 0.09, back.clone().negate()));
+      if (decline) {
+        g.add(padBetween(h.clone().add(spine.clone().multiplyScalar(-0.06)), V(0, 0.5, 0.62), 0.3, 0.08));
+        const roll = cyl(0.06, 0.34, M.leather); roll.rotation.z = Math.PI / 2; roll.position.set(0, 0.34, 0.74); g.add(roll);
+        g.add(box(0.06, 0.5, 0.06, M.frame, V(0, 0.25, 0.62))); g.add(box(0.5, 0.04, 0.07, M.frame, V(0, 0.02, 0.62)));
+        g.add(box(0.06, 0.3, 0.06, M.frame, V(0, 0.15, -0.4))); g.add(box(0.5, 0.04, 0.07, M.frame, V(0, 0.02, -0.4)));
+      } else {
+        g.add(padBetween(V(0, 0.44, 0.12), V(0, 0.44, 0.52), 0.32, 0.09));
+        g.add(box(0.07, 0.4, 0.07, M.frame, V(0, 0.2, 0.3))); g.add(box(0.5, 0.04, 0.07, M.frame, V(0, 0.02, 0.3)));
+        g.add(box(0.5, 0.04, 0.07, M.frame, V(0, 0.02, -0.35))); g.add(postCyl(V(0, 0.02, -0.35), h.clone().add(spine.clone().multiplyScalar(0.55)).add(back.clone().multiplyScalar(0.08)), 0.022));
+      }
+      scene.add(this.bench = shadowed(g));
+      const r = new THREE.Group();
+      for (const x of [-0.62, 0.62]) { r.add(cylBetween(V(x, 0.02, 0), V(x, 2.05, 0), 0.02, M.steel)); r.add(box(0.12, 0.04, 0.5, M.frame, V(x, 0.02, 0))); }
+      r.add(box(1.34, 0.06, 0.06, M.frame, V(0, 2.08, 0)));
+      scene.add(this.rails = shadowed(r));
+      this.bar = barbell(0.2); scene.add(this.bar);
+    },
+    fit() { return [this.bench, this.rails, this.bar]; },
+    pose(p) {
+      setHips(this.hip, this.q); rotLocal('neck', decline ? 0.3 : 0.15);
+      const mid = sho('L').add(sho('R')).multiplyScalar(0.5);
+      const bot = mid.clone().add(this.front.clone().multiplyScalar(0.15)).add(this.spine.clone().multiplyScalar(decline ? -0.11 : 0.0));
+      const c = bot.clone().add(V(0, 0.44 * (1 - p), 0));
+      this.rails.position.z = c.z;
+      const feet = this.spine.clone().negate(), pts = [];
+      for (const [s, sx] of SIDES) {
+        grip(s, V(sx * 0.36, c.y, c.z), feet, V(sx * 0.8, -0.6, 0.15)); pts.push(palm(s));
+        if (decline) leg(s, V(sx * 0.13, 0.3, 0.66), V(sx * 0.15, 1, 0.3), V(sx * 0.1, 0.3, 1).normalize(), V(0, 1, -0.2).normalize());
+        else leg(s, V(sx * 0.27, 0.095, 0.78), V(sx * 0.3, 1, 0.2), flatToe(sx, 0.15));
+      }
+      place(this.bar, V(0, (pts[0].y + pts[1].y) / 2, (pts[0].z + pts[1].z) / 2), V(1, 0, 0)); setMuscle(1 - p);
+    },
+  };
+}
+EX['smith-incline'] = smithBench(0.55);
+EX['smith-decline'] = smithBench(-0.28);
 function barbellShrug(rails) {
   return {
     muscles: [['traps'], ['forearms']], cam: { dir: V(0.75, 0.3, -0.85), fov: 26 },
@@ -1012,6 +1230,319 @@ EX['face-pull'] = {
     place(this.knot, knot, V(1, 0, 0)); setMuscle(p);
   },
 };
+// ---------------- Pull A / Pull B movements (2026-12-11) ----------------
+// incline bench at `ang` radians above horizontal, the sitter's hips at `hip`
+function inclineBench(ang, hip) {
+  const th = -Math.PI / 2 + ang, spine = V(0, Math.cos(th), Math.sin(th)), back = V(0, Math.sin(th), -Math.cos(th));
+  const h = hip.clone().add(back.clone().multiplyScalar(0.12)), g = new THREE.Group();
+  g.add(padBetween(h.clone().add(spine.clone().multiplyScalar(-0.05)), h.clone().add(spine.clone().multiplyScalar(0.8)), 0.3, 0.09, back.clone().negate()));
+  g.add(padBetween(V(0, 0.44, hip.z - 0.12), V(0, 0.44, hip.z + 0.26), 0.32, 0.09));
+  g.add(box(0.07, 0.4, 0.07, M.frame, V(0, 0.2, hip.z + 0.06))); g.add(box(0.5, 0.04, 0.07, M.frame, V(0, 0.02, hip.z + 0.06)));
+  const top = h.clone().add(spine.clone().multiplyScalar(0.55)).add(back.clone().multiplyScalar(0.07));
+  g.add(cylBetween(V(0, 0.02, top.z - 0.05), top, 0.022, M.frame)); g.add(box(0.5, 0.04, 0.07, M.frame, V(0, 0.02, top.z - 0.05)));
+  return shadowed(g);
+}
+
+// Assisted pull-up: kneeling on the assist pad, wide overhand grip, chin rises over the bar.
+EX.pullup = {
+  muscles: [['lats'], ['biceps']], cam: { dir: V(0.85, 0.12, 0.6), fov: 28 },
+  tl: timeline([[0.35, 0, 0], [1.0, 0, 1], [0.3, 1, 1], [1.3, 1, 0]]),
+  setup() {
+    const g = new THREE.Group();
+    g.add(cylBetween(V(-0.72, 2.42, 0.13), V(0.72, 2.42, 0.13), 0.016, M.steel));
+    for (const x of [-0.72, 0.72]) { g.add(box(0.08, 2.5, 0.08, M.frame, V(x, 1.25, 0.13))); g.add(box(0.08, 0.05, 0.9, M.frame, V(x, 0.025, 0.0))); }
+    scene.add(this.rig = shadowed(g));
+    this.pad = shadowed(roundedBox(0.44, 0.07, 0.36, 0.03, M.leather)); scene.add(this.pad);
+    this.padArm = cylBetween(V(), V(0, 1, 0), 0.025, M.frame); scene.add(this.padArm);
+  },
+  fit() { return [this.rig]; },
+  pose(p) {
+    setHips(V(0, lerp(1.46, 1.84, p), 0.0), qE(lerp(-0.05, -0.22, p))); rotLocal('neck', lerp(0.05, 0.25, p));
+    const kn = [];
+    for (const [s, sx] of SIDES) {
+      grip(s, V(sx * 0.42, 2.42, 0.13), V(0, 0, 1), V(sx, -0.3, -0.4));
+      const hip = wpos(s === 'L' ? 'LeftUpLeg' : 'RightUpLeg');
+      leg(s, hip.clone().add(V(sx * 0.02, -0.36, -0.36)), V(0, 0, 1), V(0, -0.35, -1).normalize(), V(0, 1, -0.3).normalize());
+      kn.push(wpos(s === 'L' ? 'LeftLeg' : 'RightLeg'), wpos(FOOT[s]));
+    }
+    const c = kn.reduce((a, b) => a.add(b), V()).multiplyScalar(1 / kn.length).add(V(0, -0.07, 0));
+    this.pad.position.copy(c);
+    const piv = V(0, 0.55, -0.55), d = c.clone().add(V(0, -0.03, 0)).sub(piv);
+    this.padArm.scale.set(1, d.length(), 1); this.padArm.position.copy(piv.clone().add(d.clone().multiplyScalar(0.5))); this.padArm.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    setMuscle(p);
+  },
+};
+// One-arm dumbbell row: right knee and hand on a bench, left arm rows the dumbbell toward the pocket.
+EX['row-1arm'] = {
+  muscles: [['lats', 'traps'], ['biceps']], cam: { dir: V(1, 0.32, 0.25), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.35, 1, 1], [1.2, 1, 0]]),
+  setup() { this.bench = flatBench(-0.72, 0.72); this.bench.position.x = -0.14; scene.add(this.bench); this.db = dumbbell(); scene.add(this.db); },
+  fit() { return [this.bench, this.db]; },
+  pose(p) {
+    setHips(V(0.0, 0.86, -0.16), qE(1.3)); rotLocal('neck', -0.45);
+    leg('R', V(-0.14, 0.52, -0.56), V(0, -1, 0.3), V(0, -0.3, -1).normalize(), V(0, 1, -0.3).normalize());
+    leg('L', V(0.27, 0.095, 0.0), V(0.2, 0, 1), flatToe(1, 0.15));
+    grip('R', V(-0.2, 0.49, 0.5), V(0, -1, 0), V(-1, 0.2, 0));
+    const S = sho('L'), down = S.clone().add(V(0.02, -0.58, 0.03)), up = S.clone().add(V(0.04, -0.16, -0.26));
+    const g = grip('L', vlerp(down, up, p), V(-1, 0, 0), V(0.2, 0.4, -1));
+    place(this.db, palm('L'), g.axis); setMuscle(p);
+  },
+};
+// Straight-arm rope pulldown: slight hip hinge, arms stay straight and sweep from overhead to the thighs.
+EX['straight-arm-pulldown'] = {
+  muscles: [['lats'], ['triceps']], cam: { dir: V(1, 0.25, 0.3), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.4, 1, 1], [1.3, 1, 0]]),
+  setup() { cableStandSetup(this, V(0, 2.08, 0.8), 0.88); this.rope = [cableLine(), cableLine()]; this.knot = handleBar(0.05); scene.add(this.knot); },
+  fit() { return [this.col]; },
+  pose(p) {
+    setHips(V(0, 0.94, -0.12), qE(0.34)); rotLocal('neck', -0.28);
+    stand(0.15, -0.02);
+    const pts = [];
+    for (const [s, sx] of SIDES) {
+      const S = sho(s), a = lerp(0.6, -1.2, p), r = 0.57;
+      grip(s, S.clone().add(V(-sx * 0.08, Math.sin(a) * r, Math.cos(a) * r)), V(-sx * 0.6, -0.4, 0.6), V(sx * 0.2, 0.2, -1)); pts.push(palm(s));
+    }
+    const knot = this.pulleyP.clone().lerp(pts[0].clone().add(pts[1]).multiplyScalar(0.5), 0.78);
+    this.cable(this.pulleyP, knot); this.rope[0](knot, pts[0]); this.rope[1](knot, pts[1]);
+    place(this.knot, knot, V(1, 0, 0)); setMuscle(p);
+  },
+};
+// Reverse pec deck: chest against the pad, arms open from in front to out to the sides. Seen from behind.
+EX['reverse-fly'] = {
+  muscles: [['delts'], ['traps']], cam: { dir: V(0.8, 0.4, -0.85), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.45, 1, 1], [1.3, 1, 0]]),
+  setup() {
+    const g = new THREE.Group();
+    g.add(padBetween(V(0, 0.47, -0.32), V(0, 0.47, 0.08), 0.36, 0.09));
+    g.add(box(0.06, 0.42, 0.06, M.frame, V(0, 0.21, -0.12))); g.add(box(0.5, 0.04, 0.07, M.frame, V(0, 0.02, -0.12)));
+    g.add(padBetween(V(0, 0.92, 0.25), V(0, 1.4, 0.25), 0.3, 0.09, V(0, 0, -1)));
+    g.add(box(0.1, 1.95, 0.1, M.frame, V(0, 0.975, 0.42))); g.add(box(0.07, 0.07, 0.36, M.frame, V(0, 1.9, 0.26)));
+    g.add(box(0.5, 0.04, 0.5, M.frame, V(0, 0.02, 0.42)));
+    scene.add(this.mach = shadowed(g));
+    this.h = [handleBar(0.16), handleBar(0.16)]; this.h.forEach((h) => scene.add(h));
+    this.arm = [cylBetween(V(), V(0, 1, 0), 0.02, M.frame), cylBetween(V(), V(0, 1, 0), 0.02, M.frame)]; this.arm.forEach((a) => scene.add(a));
+  },
+  fit() { return [this.mach]; },
+  pose(p) {
+    setHips(V(0, 0.6, -0.13), qE(0.12)); sitLegs(0.3, 0.2); rotLocal('neck', -0.05);
+    for (const [s, sx] of SIDES) {
+      const S = sho(s), a = lerp(0.1, 1.48, p), r = 0.56, i = s === 'L' ? 0 : 1;
+      grip(s, S.clone().add(V(sx * Math.sin(a) * r, -0.02, Math.cos(a) * r)), V(-sx * Math.cos(a), 0, Math.sin(a)), V(sx * 0.5, 0.3, -0.6));
+      const pm = palm(s); place(this.h[i], pm, V(0, 1, 0));
+      const piv = V(sx * 0.06, 1.88, 0.26), top = pm.clone().add(V(0, 0.08, 0)), d = top.clone().sub(piv);
+      this.arm[i].scale.set(1, d.length(), 1); this.arm[i].position.copy(piv.clone().add(d.clone().multiplyScalar(0.5))); this.arm[i].quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    }
+    setMuscle(p);
+  },
+};
+// Incline dumbbell curl: lying back on an incline bench, arms hang straight down behind the body, curl up.
+EX['curl-incline'] = {
+  muscles: [['biceps'], ['forearms']], cam: { dir: V(1, 0.25, 0.45), fov: 28 },
+  tl: timeline([[0.35, 0, 0], [1.0, 0, 1], [0.3, 1, 1], [1.5, 1, 0]]),
+  setup() { this.ang = 0.88; this.hip = V(0, 0.6, 0.22); scene.add(this.bench = inclineBench(this.ang, this.hip)); this.db = [dumbbell(), dumbbell()]; this.db.forEach((d) => scene.add(d)); },
+  fit() { return [this.bench, ...this.db]; },
+  pose(p) {
+    setHips(this.hip, qE(-Math.PI / 2 + this.ang)); rotLocal('neck', 0.35);
+    for (const [s, sx] of SIDES) {
+      leg(s, V(sx * 0.24, 0.095, 0.78), V(sx * 0.3, 1, 0.2), flatToe(sx, 0.15));
+      const elbow = sho(s).add(V(sx * 0.04, -0.25, -0.02)), ang = lerp(0.05, 2.05, p);
+      const P = elbow.clone().add(V(0, -Math.cos(ang), Math.sin(ang)).multiplyScalar(R.limb[s].b + 0.11));
+      const g = grip(s, P, null, V(sx * 0.1, -0.3, -1), anterior);
+      place(this.db[s === 'L' ? 0 : 1], palm(s), g.axis);
+    }
+    setMuscle(p);
+  },
+};
+// Barbell bent-over row: hinged about 60°, overhand grip, bar pulled to the lower ribs.
+EX['row-bb'] = {
+  muscles: [['traps', 'lats'], ['biceps', 'lowerback']], cam: { dir: V(1, 0.3, 0.35), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.35, 1, 1], [1.2, 1, 0]]),
+  setup() { this.bar = barbell(0.225); scene.add(this.bar); }, fit() { return [this.bar]; },
+  pose(p) {
+    setHips(V(0, 0.9, -0.15), qE(1.08)); rotLocal('neck', -0.55); rotLocal('Head', -0.15);
+    for (const [s, sx] of SIDES) leg(s, V(sx * 0.15, 0.095, 0.02), V(sx * 0.15, 0, 1), flatToe(sx, 0.15));
+    const pts = [];
+    for (const [s, sx] of SIDES) {
+      const S = sho(s), down = V(sx * 0.28, S.y - 0.58, S.z + 0.04), up = V(sx * 0.28, S.y - 0.17, S.z - 0.2);
+      grip(s, vlerp(down, up, p), V(0, 0, -1), V(sx * 0.4, 0.4, -1)); pts.push(palm(s));
+    }
+    place(this.bar, pts[0].clone().add(pts[1]).multiplyScalar(0.5), V(1, 0, 0)); setMuscle(p);
+  },
+};
+// Chest-supported row: lying face-down on an incline bench, dumbbells rowed up to the ribs.
+EX['row-chest'] = {
+  muscles: [['traps', 'lats'], ['biceps']], cam: { dir: V(1, 0.3, 0.3), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.35, 1, 1], [1.2, 1, 0]]),
+  setup() {
+    this.x = Math.PI / 2 - 0.62; this.hip = V(0, 0.8, -0.3);
+    const spine = V(0, Math.cos(this.x), Math.sin(this.x)), ant = V(0, -Math.sin(this.x), Math.cos(this.x)), g = new THREE.Group();
+    const a = this.hip.clone().add(spine.clone().multiplyScalar(0.02)).add(ant.clone().multiplyScalar(0.15)), b = this.hip.clone().add(spine.clone().multiplyScalar(0.5)).add(ant.clone().multiplyScalar(0.15));
+    g.add(padBetween(a, b, 0.3, 0.09, ant.clone().negate()));
+    const mid = a.clone().lerp(b, 0.5).add(ant.clone().multiplyScalar(0.08));
+    g.add(cylBetween(V(0, 0.02, mid.z), mid, 0.024, M.frame)); g.add(box(0.5, 0.04, 0.07, M.frame, V(0, 0.02, mid.z)));
+    g.add(box(0.5, 0.04, 0.07, M.frame, V(0, 0.02, -0.65))); g.add(cylBetween(V(0, 0.02, -0.65), a.clone().add(ant.clone().multiplyScalar(0.06)), 0.022, M.frame));
+    scene.add(this.bench = shadowed(g)); this.db = [dumbbell(), dumbbell()]; this.db.forEach((d) => scene.add(d));
+  },
+  fit() { return [this.bench, ...this.db]; },
+  pose(p) {
+    setHips(this.hip, qE(this.x)); rotLocal('neck', -0.35);
+    for (const [s, sx] of SIDES) leg(s, V(sx * 0.15, 0.095, -0.7), V(sx * 0.1, 0, 1), flatToe(sx, 0.12));
+    for (const [s, sx] of SIDES) {
+      const S = sho(s), down = S.clone().add(V(sx * 0.03, -0.55, 0.03)), up = S.clone().add(V(sx * 0.07, -0.14, -0.2));
+      const g = grip(s, vlerp(down, up, p), V(-sx, 0, 0), V(sx * 0.2, 0.4, -1));
+      place(this.db[s === 'L' ? 0 : 1], palm(s), g.axis);
+    }
+    setMuscle(p);
+  },
+};
+// Deadlift from the floor. The still is taken mid-pull (bar at the knees), the classic deadlift picture.
+EX.deadlift = {
+  muscles: [['glutes', 'hamstrings'], ['lowerback', 'quads']], cam: { dir: V(1, 0.2, 0.45), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [1.1, 0, 1], [0.35, 1, 1], [1.2, 1, 0]]),
+  setup() { this.bar = barbell(0.225); scene.add(this.bar); }, fit() { return [this.bar]; },
+  pose(p) {
+    setHips(V(0, lerp(0.64, 0.975, p), lerp(-0.27, -0.035, p)), qE(lerp(0.95, 0.02, p))); rotLocal('neck', lerp(-0.5, 0, p));
+    for (const [s, sx] of SIDES) leg(s, V(sx * 0.15, 0.095, -0.02), V(sx * 0.2, 0, 1), flatToe(sx, 0.15));
+    const pts = [];
+    for (const [s, sx] of SIDES) { grip(s, sho(s).add(V(sx * 0.04, -0.6, lerp(0.02, 0.15, p))), V(0, 0, -1), V(sx * 0.3, 0, -1)); pts.push(palm(s)); }
+    place(this.bar, pts[0].clone().add(pts[1]).multiplyScalar(0.5), V(1, 0, 0));
+    setMuscle(1 - Math.abs(p - 0.45) / 0.6);
+  },
+};
+
+// ---------------- Legs A / Legs B movements (2026-12-11) ----------------
+// Smith machine squat: bar runs on vertical rails, feet a little forward so the torso stays upright.
+EX['squat-smith'] = {
+  muscles: [['quads', 'glutes'], ['hamstrings']], cam: { dir: V(1, 0.22, 0.6), fov: 28 },
+  tl: timeline([[0.35, 0, 0], [1.5, 0, 1], [0.15, 1, 1], [1.2, 1, 0]]),
+  setup() {
+    this.bar = barbell(0.2); scene.add(this.bar);
+    const g = new THREE.Group();
+    for (const x of [-0.6, 0.6]) { g.add(cylBetween(V(x, 0.02, -0.11), V(x, 2.1, -0.11), 0.02, M.steel)); g.add(box(0.12, 0.04, 0.6, M.frame, V(x, 0.02, -0.11))); }
+    g.add(box(1.32, 0.06, 0.06, M.frame, V(0, 2.12, -0.11)));
+    scene.add(this.rig = shadowed(g));
+  },
+  fit() { return [this.bar, this.rig]; },
+  pose(p) {
+    const lean = 0.32 * p;
+    setHips(V(0, lerp(0.975, 0.56, p), lerp(-0.035, -0.2, p)), qE(lean)); rotLocal('neck', -0.25 * p);
+    for (const [s, sx] of SIDES) leg(s, V(sx * 0.17, 0.095, 0.14), V(sx * 0.15, 0, 1), flatToe(sx, 0.05));
+    const nk = wpos('neck'), back = V(0, -Math.sin(lean), -Math.cos(lean));
+    const bar = nk.clone().add(back.multiplyScalar(0.07)).add(V(0, -0.03, 0));
+    for (const [s, sx] of SIDES) grip(s, bar.clone().add(V(sx * 0.5, 0, 0)), V(0, 0.2, 1), V(sx * 0.35, -1, -0.7));
+    place(this.bar, bar, V(1, 0, 0)); setMuscle(p);
+  },
+};
+// Seated leg curl: legs start straight out in front, roller behind the ankles, heels pulled down and back.
+EX['legcurl-seated'] = {
+  muscles: [['hamstrings'], ['calves']], cam: { dir: V(1, 0.22, 0.4), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.35, 1, 1], [1.6, 1, 0]]),
+  setup() {
+    scene.add(this.seat = seatWithBack(0.47, -0.2, 0.3, 1.32, 0.15));
+    this.roll = cyl(0.045, 0.34, M.leather, 24); this.roll.rotation.z = Math.PI / 2; scene.add(shadowed(this.roll));
+    this.thigh = cyl(0.045, 0.34, M.leather, 24); this.thigh.rotation.z = Math.PI / 2; scene.add(shadowed(this.thigh));
+    this.lever = cylBetween(V(), V(0, 1, 0), 0.02, M.frame); scene.add(this.lever);
+  },
+  fit() { return [this.seat]; },
+  pose(p) {
+    setHips(V(0, 0.62, -0.1), qE(-0.12)); rotLocal('neck', 0.05);
+    const ang = lerp(1.5, -0.25, p);                                   // shin angle: straight out → tucked under
+    for (const [s, sx] of SIDES) {
+      const knee = V(sx * 0.13, 0.53, 0.35), ank = knee.clone().add(V(0, -Math.cos(ang), Math.sin(ang)).multiplyScalar(0.39));
+      const sd = ank.clone().sub(knee).normalize();
+      leg(s, ank, V(0, 1, 0.3), V(0, sd.z, -sd.y).add(V(0, 0.15, 0)).normalize(), sd.clone().negate());
+      grip(s, V(sx * 0.27, 0.52, -0.05), V(-sx, 0, 0), V(sx, 0, -1));
+    }
+    const k = V(0, 0.53, 0.35), sd = V(0, -Math.cos(ang), Math.sin(ang));
+    this.roll.position.copy(k.clone().add(sd.clone().multiplyScalar(0.33)).add(V(0, -sd.z, sd.y).multiplyScalar(0.07)));   // behind the ankles
+    this.thigh.position.set(0, 0.62, 0.26);                                                                                   // pad over the thighs
+    const piv = V(0.25, 0.53, 0.35), d = this.roll.position.clone().add(V(0.17, 0, 0)).sub(piv);
+    this.lever.scale.set(1, d.length(), 1); this.lever.position.copy(piv.clone().add(d.clone().multiplyScalar(0.5))); this.lever.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    setMuscle(p);
+  },
+};
+// Hip adduction / abduction machines: seated, knees bent, pads against the inner (adduction) or outer
+// (abduction) knees; the legs close or open. Seen from the front.
+function hipMachine(close) {
+  return {
+    muscles: close ? [['quads'], []] : [['glutes'], []], cam: { dir: V(0.38, 0.32, 1), fov: 28 },
+    tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.45, 1, 1], [1.3, 1, 0]]),
+    setup() {
+      scene.add(this.seat = seatWithBack(0.47, -0.2, 0.3, 1.32, 0.15));
+      this.pads = [0, 1].map(() => { const m = shadowed(roundedBox(0.07, 0.2, 0.22, 0.03, M.leather)); scene.add(m); return m; });
+      this.arms = [0, 1].map(() => { const a = cylBetween(V(), V(0, 1, 0), 0.02, M.frame); scene.add(a); return a; });
+      const g = new THREE.Group(); for (const x of [-0.5, 0.5]) g.add(box(0.06, 0.06, 0.7, M.frame, V(x * 0.7, 0.1, 0.2))); scene.add(this.base = shadowed(g));
+    },
+    fit() { return [this.seat]; },
+    pose(p) {
+      setHips(V(0, 0.62, -0.1), qE(-0.12)); rotLocal('neck', 0.05);
+      const spread = close ? lerp(0.78, 0.12, p) : lerp(0.12, 0.78, p);   // thigh angle out from straight ahead
+      for (const [s, sx] of SIDES) {
+        const hip = wpos(s === 'L' ? 'LeftUpLeg' : 'RightUpLeg');
+        const knee = hip.clone().add(V(sx * Math.sin(spread), -0.02, Math.cos(spread)).multiplyScalar(0.38));
+        leg(s, V(knee.x, 0.14, knee.z + 0.02), V(sx * Math.sin(spread), 0.2, Math.cos(spread)), V(sx * 0.2, -0.6, 1).normalize());
+        grip(s, V(sx * 0.27, 0.52, -0.05), V(-sx, 0, 0), V(sx, 0, -1));
+        const i = s === 'L' ? 0 : 1, k = wpos(s === 'L' ? 'LeftLeg' : 'RightLeg');
+        const side = V(sx * Math.cos(spread), 0, -Math.sin(spread)).multiplyScalar(close ? -0.07 : 0.07);   // inner or outer knee
+        this.pads[i].position.copy(k.clone().add(side).add(V(0, -0.02, 0)));
+        this.pads[i].rotation.y = sx * spread;
+        const piv = V(sx * 0.12, 0.2, 0.0), d = this.pads[i].position.clone().add(V(0, -0.1, 0)).sub(piv);
+        this.arms[i].scale.set(1, d.length(), 1); this.arms[i].position.copy(piv.clone().add(d.clone().multiplyScalar(0.5))); this.arms[i].quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+      }
+      setMuscle(p);
+    },
+  };
+}
+EX.adduction = hipMachine(true);
+EX.abduction = hipMachine(false);
+// Standing calf raise machine: shoulders under the pads, balls of the feet on the block, heels drop then rise.
+EX.calfstand = {
+  muscles: [['calves'], []], cam: { dir: V(1, 0.12, -0.22), fov: 26 },   // side-on from slightly behind: calves in profile
+  tl: timeline([[0.6, 0, 0], [0.8, 0, 1], [0.4, 1, 1], [1.0, 1, 0]]),          // pause at the bottom stretch
+  setup() {
+    const g = new THREE.Group();
+    g.add(box(0.6, 0.1, 0.22, M.rubber, V(0, 0.05, 0.14)));                   // calf block
+    g.add(box(0.12, 1.66, 0.12, M.frame, V(0, 0.83, -0.38))); g.add(box(0.7, 0.05, 0.9, M.frame, V(0, 0.025, -0.05)));
+    scene.add(this.mach = shadowed(g));
+    this.pads = [0, 1].map(() => { const m = shadowed(roundedBox(0.14, 0.08, 0.2, 0.03, M.leather)); scene.add(m); return m; });
+    this.beam = cylBetween(V(), V(0, 1, 0), 0.025, M.frame); scene.add(this.beam);
+  },
+  fit() { return [this.mach]; },
+  pose(p) {
+    const heel = lerp(-0.4, 0.62, p);                                       // foot pitch about the ball of the foot
+    const fd = V(0, -Math.sin(heel), Math.cos(heel)).normalize();
+    const ankY = 0.1 + 0.03 - fd.y * 0.135;
+    setHips(V(0, ankY + 0.88, -0.05), qE(0.02));
+    for (const [s, sx] of SIDES) {
+      const toe = V(sx * 0.12, 0.13, 0.2), ank = toe.clone().sub(fd.clone().multiplyScalar(0.135));
+      leg(s, ank, V(sx * 0.05, 0, 1), fd, V(0, Math.cos(heel), Math.sin(heel)));
+    }
+    const pads = [];
+    for (const [s, sx] of SIDES) {
+      const S = sho(s); pads.push(S.clone().add(V(-sx * 0.04, 0.08, -0.02)));
+      grip(s, S.clone().add(V(-sx * 0.02, 0.12, 0.12)), V(0, -0.2, -1), V(sx, -0.5, 0));
+    }
+    pads.forEach((q, i) => this.pads[i].position.copy(q));
+    const a = V(0, pads[0].y + 0.02, -0.38), b = pads[0].clone().lerp(pads[1], 0.5).add(V(0, 0.02, 0)), d = b.clone().sub(a);
+    this.beam.scale.set(1, d.length(), 1); this.beam.position.copy(a.clone().add(d.clone().multiplyScalar(0.5))); this.beam.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    setMuscle(p);
+  },
+};
+// Barbell Romanian deadlift: hips push back, soft knees, bar slides down close to the legs.
+EX['rdl-bb'] = {
+  muscles: [['glutes', 'hamstrings'], ['lowerback']], cam: { dir: V(1, 0.2, 0.45), fov: 28 },
+  tl: timeline([[0.35, 0, 0], [1.5, 0, 1], [0.2, 1, 1], [1.1, 1, 0]]),
+  setup() { this.bar = barbell(0.2); scene.add(this.bar); }, fit() { return [this.bar]; },
+  pose(p) {
+    setHips(V(0, lerp(0.975, 0.92, p), lerp(-0.035, -0.24, p)), qE(1.15 * p)); rotLocal('neck', -0.35 * p);
+    for (const [s, sx] of SIDES) leg(s, V(sx * 0.13, 0.095, -0.02), V(sx * 0.05, 0, 1), flatToe(sx, 0.1));
+    const pts = [];
+    for (const [s, sx] of SIDES) { grip(s, sho(s).add(V(sx * 0.05, -0.6, lerp(0.14, 0.02, p))), V(0, 0, -1), V(sx * 0.3, 0.3, -1)); pts.push(palm(s)); }
+    place(this.bar, pts[0].clone().add(pts[1]).multiplyScalar(0.5), V(1, 0, 0));
+    setMuscle(1 - Math.abs(p - 0.85) / 0.85);                                  // still near the bottom stretch
+  },
+};
+
 EX.rdl = {
   muscles: [['glutes', 'hamstrings'], ['lowerback']], cam: { dir: V(1, 0.2, 0.45), fov: 28 },
   tl: timeline([[0.35, 0, 0], [1.5, 0, 1], [0.2, 1, 1], [1.1, 1, 0]]),
@@ -1036,6 +1567,113 @@ EX.lunge = {
     leg('R', V(-0.13, 0.15, -0.42), V(-0.05, -0.4, 1), V(-0.05, -1, 0.35).normalize(), V(0, 0.35, 1));
     for (const [s, sx] of SIDES) relax(s, sho(s).add(V(sx * 0.07, -0.6, 0.02)), V(-sx, 0, 0), V(sx * 0.1, 0, -1));
     setMuscle(p);
+  },
+};
+// Straight-body holds: tilt the body line until the supporting shoulder sits at shoY with the ankle fixed on the floor.
+function holdLine(Qfn, ankleW, ankleOff, shoName, shoY, al = 0.2) {
+  for (let k = 0; k < 6; k++) {
+    const Q = Qfn(al); setHips(ankleW.clone().sub(ankleOff.clone().applyQuaternion(Q)), Q);
+    al += (shoY - wpos(shoName).y) / 1.35;
+  }
+  return Qfn(al);
+}
+// Forearm plank: elbows under the shoulders, body in one straight line. A static hold with a small breath.
+EX.plank = {
+  muscles: [['abs'], ['delts', 'glutes']], cam: { dir: V(1, 0.3, 0.45), fov: 28 },
+  tl: timeline([[1.2, 0, 1], [1.2, 1, 0]]),
+  setup() { scene.add(this.mat = mat_()); }, fit() { return [this.mat]; },
+  pose(p) {
+    const A = V(0, 0.1, -0.86), off = V(0, -0.88, 0);
+    holdLine((al) => qE(Math.PI / 2 - al), A, off, 'RightArm', R.limb.R.a + 0.075 + 0.006 * p);
+    rotLocal('neck', -0.3);
+    for (const [s, sx] of SIDES) {
+      leg(s, V(sx * 0.1, 0.1, -0.86), V(0, -1, 0.1), V(0, -1, -0.15).normalize(), V(0, 0.2, -1).normalize());
+      const S = sho(s); grip(s, V(sx * 0.1, 0.045, S.z + R.limb[s].b + 0.04), V(0, -1, 0), V(sx * 0.1, -1, -0.15));
+    }
+    setMuscle(1);
+  },
+};
+// Side plank on the right forearm, hips lifted, top arm reaching up. Front of the body faces the camera.
+EX['side-plank'] = {
+  muscles: [['abs'], ['glutes', 'delts']], cam: { dir: V(0.15, 0.3, 1), fov: 28 },
+  tl: timeline([[1.2, 0, 1], [1.2, 1, 0]]),
+  setup() { this.mat = mat_(); this.mat.rotation.y = Math.PI / 2; scene.add(this.mat); }, fit() { return [this.mat]; },
+  pose(p) {
+    const Qf = (al) => new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2 - al);
+    const A = V(0.78, 0.1, 0), off = V(-0.04, -0.88, 0);
+    const Q = holdLine(Qf, A, off, 'RightArm', R.limb.R.a + 0.075 + 0.006 * p, 0.3);
+    rotLocal('neck', 0, 0, 0.15);
+    for (const [s, sx] of SIDES) {
+      const ank = A.clone().add(V(0, s === 'L' ? 0.1 : 0, s === 'L' ? 0.03 : -0.02));
+      leg(s, ank, V(0, 0, 1), flatToe(sx, 0.05).applyQuaternion(Q), V(0, 1, 0).applyQuaternion(Q));
+    }
+    const SR = sho('R'); grip('R', V(SR.x, 0.045, SR.z + R.limb.R.b + 0.04), V(0, -1, 0), V(-0.15, -1, -0.15));
+    const SL = sho('L'); grip('L', SL.clone().add(V(-0.05, 0.62, 0.02)), V(0, 0, 1), V(1, 0, -0.3));
+    setMuscle(1);
+  },
+};
+// Pallof press: side-on to a chest-height cable, press the handle straight out and resist the twist.
+EX.pallof = {
+  muscles: [['abs'], ['delts']], cam: { dir: V(0.25, 0.25, 1), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.8, 0, 1], [0.8, 1, 1], [0.9, 1, 0]]),
+  setup() { scene.add(this.col = cableColumn(1.05, 0.35, 2.3, V(1.0, 1.2, 0.35))); this.cable = cableLine(); this.h = handleBar(0.1); scene.add(this.h); },
+  fit() { return [this.col]; },
+  pose(p) {
+    setHips(V(0, 0.93, -0.02), qE(0.06)); stand(0.2, 0, 0.16);
+    const mid = sho('L').add(sho('R')).multiplyScalar(0.5), c = mid.clone().add(vlerp(V(0, -0.16, 0.14), V(0, -0.1, 0.5), p));
+    for (const [s, sx] of SIDES) grip(s, c.clone().add(V(sx * 0.035, 0, 0)), V(-sx, 0, 0), V(sx, -0.8, -0.2));
+    place(this.h, c, V(0, 1, 0)); this.cable(V(1.0, 1.2, 0.35), c); setMuscle(p);
+  },
+};
+// Reverse crunch: on the back, knees bent at 90°, curl the knees toward the chest and lift the hips off the mat.
+EX['reverse-crunch'] = {
+  muscles: [['abs'], ['quads']], cam: { dir: V(1, 0.4, 0.3), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.35, 1, 1], [1.3, 1, 0]]),
+  setup() { scene.add(this.mat = mat_()); }, fit() { return [this.mat]; },
+  pose(p) {
+    setHips(V(0, 0.115 + 0.07 * p, 0.22 - 0.03 * p), qE(-Math.PI / 2 - 0.38 * p)); rotLocal('Spine02', 0.12 * p); rotLocal('neck', 0.15);
+    for (const [s, sx] of SIDES) {
+      const hj = wpos(s === 'L' ? 'LeftUpLeg' : 'RightUpLeg'), a = lerp(0.1, 1.05, p);
+      const knee = hj.clone().add(V(sx * 0.02, Math.cos(a) * 0.44, -Math.sin(a) * 0.44));
+      const ank = knee.clone().add(V(0, Math.sin(a) * 0.4, Math.cos(a) * 0.4));
+      leg(s, ank, V(0, Math.cos(a), -Math.sin(a)), V(0, Math.sin(a) + 0.4, Math.cos(a)).normalize(), V(0, Math.cos(a), -Math.sin(a)));
+      grip(s, V(sx * 0.26, 0.04, 0.12), V(0, -1, 0), V(sx, 0.3, -0.2));
+    }
+    setMuscle(p);
+  },
+};
+// Kneeling cable crunch: rope from a high pulley held beside the head, hips still, spine curls down.
+EX['cable-crunch'] = {
+  muscles: [['abs'], []], cam: { dir: V(1, 0.25, 0.25), fov: 28 },
+  tl: timeline([[0.3, 0, 0], [0.9, 0, 1], [0.4, 1, 1], [1.3, 1, 0]]),
+  setup() { cableStandSetup(this, V(0, 2.1, 0.75), 0.83); this.knot = handleBar(0.05); scene.add(this.knot); this.mat = mat_(); this.mat.scale.set(1, 1, 0.45); this.mat.position.z = -0.15; scene.add(this.mat); },
+  fit() { return [this.col]; },
+  pose(p) {
+    setHips(V(0, 0.6, -0.12), qE(lerp(0.3, 0.55, p))); rotLocal('Spine02', 0.3 * p); rotLocal('Spine01', 0.35 * p); rotLocal('Spine', 0.3 * p); rotLocal('neck', 0.15 * p);
+    for (const [s, sx] of SIDES) {
+      const hj = wpos(s === 'L' ? 'LeftUpLeg' : 'RightUpLeg');
+      leg(s, V(sx * 0.13, 0.1, hj.z - 0.4), V(0, -0.2, 1), V(0, -0.5, -1).normalize(), V(0, 1, -0.5).normalize());
+    }
+    const H = wpos('Head'), pts = [];
+    for (const [s, sx] of SIDES) { grip(s, H.clone().add(V(sx * 0.09, -0.06, 0.1)), V(-sx, 0, 0), V(sx * 0.3, -1, 0.5)); pts.push(palm(s)); }
+    const c = pts[0].clone().add(pts[1]).multiplyScalar(0.5).add(V(0, 0.04, 0.02));
+    place(this.knot, c, V(1, 0, 0)); this.cable(this.pulleyP, c); setMuscle(p);
+  },
+};
+// Cable woodchop, high to low: handle pulled diagonally from the high pulley past the opposite hip, torso rotating.
+EX.woodchop = {
+  muscles: [['abs'], ['delts']], cam: { dir: V(0.2, 0.25, 1), fov: 30 },
+  tl: timeline([[0.3, 0, 0], [0.8, 0, 1], [0.3, 1, 1], [1.2, 1, 0]]),
+  setup() { scene.add(this.col = cableColumn(-1.05, -0.05, 2.3, V(-1.0, 2.08, -0.05))); this.cable = cableLine(); this.h = handleBar(0.1); scene.add(this.h); },
+  fit() { return [this.col]; },
+  pose(p) {
+    const yaw = lerp(-0.55, 0.55, p);
+    setHips(V(0, 0.93, 0), qE(0.08, yaw * 0.35)); stand(0.21, 0, 0.18);
+    rotLocal('Spine02', 0, yaw * 0.25); rotLocal('Spine01', 0, yaw * 0.25); rotLocal('Spine', 0.05, yaw * 0.2); rotLocal('neck', 0, -yaw * 0.2);
+    const hi = V(-0.48, 1.68, 0.32), lo = V(0.36, 0.78, 0.36), c = vlerp(hi, lo, p), d = hi.clone().sub(lo).normalize();
+    grip('L', c.clone().add(d.clone().multiplyScalar(-0.04)), V(-1, 0, 0.3).normalize(), V(1, -0.6, -0.2));
+    grip('R', c.clone().add(d.clone().multiplyScalar(0.04)), V(1, 0, 0.3).normalize(), V(-1, -0.6, -0.2));
+    place(this.h, c, d); this.cable(V(-1.0, 2.08, -0.05), c); setMuscle(p);
   },
 };
 EX.bridge = {

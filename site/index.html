@@ -76,6 +76,15 @@
   .day.empty { opacity: .45; }
   .day.empty:active { -webkit-transform: none; transform: none; }
 
+  .f { display: block; font-size: 4.1vw; color: var(--accent); opacity: .85; margin-top: .6vw; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .day.rules-link .num { background: transparent; color: var(--accent); font-size: 5.6vw; }
+  #rules .bar { margin-bottom: 2vw; }
+  #rules h2 { font-size: 7vw; font-weight: 700; letter-spacing: -.01em; margin-left: 2.4vw; }
+  #rules ol { list-style: none; padding: 0; margin: 0; counter-reset: r; }
+  #rules li { position: relative; background: var(--card); border-radius: 5vw; padding: 3vw 3.6vw 3vw 10.5vw; margin-bottom: 2vw; font-size: 4.7vw; line-height: 1.35; color: var(--fg); counter-increment: r; }
+  #rules li:before { content: counter(r); position: absolute; left: 3.4vw; top: 3vw; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  #rules li b { color: var(--accent); font-weight: 600; }
+  .rest { text-align: center; font-size: 4.6vw; font-weight: 600; color: var(--dim); margin: 0 0 2.4vw; letter-spacing: .02em; }
   .credit { font-size: 3.8vw; color: var(--mute); text-align: center; margin-top: 4.5vw; line-height: 1.4; }
   .credit .off { color: var(--dim); }
   .msg { color: var(--dim); font-size: 6vw; text-align: center; padding: 18vw 4vw; line-height: 1.4; }
@@ -193,6 +202,16 @@
   <button class="zone next" id="nextZone" aria-label="Next exercise"></button>
 </section>
 
+<section id="rules" class="screen">
+  <div class="bar">
+    <button class="back" id="rulesBack" aria-label="Back to days">
+      <svg viewBox="0 0 6 10"><path d="M5 1L1 5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <h2>Rules</h2>
+  </div>
+  <ol id="rulesList"></ol>
+</section>
+
 <section id="done" class="screen">
   <svg class="ring" viewBox="0 0 52 52" aria-hidden="true">
     <circle cx="26" cy="26" r="24" transform="rotate(-90 26 26)"/>
@@ -224,12 +243,12 @@
   var day = null, dayIdx = -1, idx = 0, lockUntil = 0;
 
   function current() {
-    var ids = ['home', 'ex', 'done'];
+    var ids = ['home', 'ex', 'rules', 'done'];
     for (var i = 0; i < ids.length; i++) if ($(ids[i]).classList.contains('on')) return ids[i];
     return 'home';
   }
   function show(id) {
-    var ids = ['home', 'ex', 'done'];
+    var ids = ['home', 'ex', 'rules', 'done'];
     for (var i = 0; i < ids.length; i++) {
       if (ids[i] === id) $(ids[i]).classList.add('on'); else $(ids[i]).classList.remove('on');
     }
@@ -259,6 +278,18 @@
     return lastIdx === -1 ? 0 : (lastIdx + 1) % list.length;
   }
 
+  // Days tied to weekdays (d.dow: 0 Sun … 6 Sat): pick today's session, or the next one coming up.
+  function scheduled(list) { for (var i = 0; i < list.length; i++) if (typeof list[i].dow === 'number') return true; return false; }
+  function weekdayPick(list) {
+    var t = new Date().getDay(), best = -1, gap = 8;
+    for (var i = 0; i < list.length; i++) {
+      if (typeof list[i].dow !== 'number') continue;
+      var g = (list[i].dow - t + 7) % 7;
+      if (g < gap) { gap = g; best = i; }
+    }
+    return { i: best, label: gap === 0 ? 'Today' : gap === 1 ? 'Tomorrow' : best >= 0 ? WEEKDAYS[list[best].dow] : '', rest: gap !== 0 };
+  }
+
   function renderWeeks() {
     var box = $('weeks'), n = plan.weeks.length, cur = currentWeek(), shown = shownWeek();
     box.style.display = n > 1 ? '' : 'none';
@@ -271,6 +302,17 @@
       b.onclick = (function (k) { return function () { viewWk = k; renderHome(); }; })(w);
       box.appendChild(b);
     }
+  }
+
+  // "Warm-up: 5 min…" → the part before the first colon is highlighted
+  function openRules() {
+    var html = '';
+    for (var i = 0; i < plan.rules.length; i++) {
+      var t = String(plan.rules[i]), c = t.indexOf(':');
+      html += '<li>' + (c > 0 && c < 28 ? '<b>' + esc(t.slice(0, c + 1)) + '</b>' + esc(t.slice(c + 1)) : esc(t)) + '</li>';
+    }
+    $('rulesList').innerHTML = html;
+    show('rules');
   }
 
   function renderHome() {
@@ -288,9 +330,11 @@
       box.innerHTML = '<div class="msg">No days in ' + esc(plan.weeks[shownWeek()].name) + ' yet.</div>';
       return;
     }
-    // "Up next" only makes sense for the week we're actually in
-    var ni = shownWeek() === currentWeek() ? nextDayIndex(list) : -1;
-    box.innerHTML = '';
+    // the highlight only makes sense for the week we're actually in
+    var isCur = shownWeek() === currentWeek(), byDay = scheduled(list), pick = byDay ? weekdayPick(list) : null;
+    var ni = !isCur ? -1 : byDay ? pick.i : nextDayIndex(list);
+    var tag = byDay ? pick.label : 'Up next';
+    box.innerHTML = isCur && byDay && pick.rest ? '<div class="rest">Rest day · Recovery</div>' : '';
     for (var i = 0; i < list.length; i++) {
       var d = list[i], n = d.exercises.length;
       var b = document.createElement('button');
@@ -298,10 +342,18 @@
       b.innerHTML =
         '<span class="num">' + (i + 1) + '</span>' +
         '<span class="txt"><span class="t">' + esc(d.name) + '</span><span class="s">' +
-        (n ? (i === ni ? '<b>Up next</b> · ' : '') + plural(n, 'exercise') : 'No exercises') +
-        '</span></span>' + CHEV;
+        (i === ni ? '<b>' + tag + '</b> · ' : typeof d.dow === 'number' ? WEEKDAYS[d.dow] + ' · ' : '') + (n ? plural(n, 'exercise') : 'No exercises') +
+        '</span>' + (d.focus ? '<span class="f">' + esc(d.focus) + '</span>' : '') + '</span>' + CHEV;
       b.onclick = (function (k) { return function () { openDay(k); }; })(i);
       box.appendChild(b);
+    }
+    if (plan.rules && plan.rules.length) {
+      var r = document.createElement('button');
+      r.className = 'day rules-link';
+      r.innerHTML = '<span class="num">i</span><span class="txt"><span class="t">Rules</span><span class="s">' +
+        plural(plan.rules.length, 'rule') + '</span></span>' + CHEV;
+      r.onclick = openRules;
+      box.appendChild(r);
     }
   }
 
@@ -441,6 +493,8 @@
 
   // refresh when the page comes back to the foreground (wrist raise, reopening the browser)
   // and pause the animation while hidden, resuming on the same exercise
+  $('rulesBack').onclick = goHome;
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     if (current() === 'home') { viewWk = -1; load(); renderHome(); }

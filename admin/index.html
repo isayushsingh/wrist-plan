@@ -123,6 +123,13 @@
   .dayname { flex: 1; font-size: 26px; font-weight: 700; letter-spacing: -.02em; background: transparent; border: 0; border-radius: 8px; padding: 4px 8px; margin-left: -8px; }
   .dayname:hover { background: var(--panel); border: 0; }
   .dayname:focus { background: var(--panel); border: 0; box-shadow: 0 0 0 1px var(--line-hi); }
+  .dayfocus { display: block; width: calc(100% - 56px); margin: -6px 28px 10px 20px; background: transparent; border: 1px dashed transparent; border-radius: 7px; padding: 4px 8px; font-size: 13px; color: var(--accent); }
+  .dayfocus::placeholder { color: var(--faint); }
+  .dayfocus:hover { border-color: var(--line); background: transparent; }
+  .dayfocus:focus { border-style: solid; border-color: var(--accent); background: var(--raise); color: var(--fg); }
+  .rules { border-top: 1px solid var(--line); padding: 14px 16px 18px; }
+  .rules textarea { width: 100%; resize: vertical; font: inherit; font-size: 12px; line-height: 1.45; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .rules textarea:focus { outline: 0; border-color: var(--accent); }
   .ed-sub { padding: 0 28px 16px; color: var(--faint); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; }
   .ed-sub b { color: var(--dim); font-weight: 550; }
   .exlist { padding: 0 20px 28px; overflow-y: auto; flex: 1; }
@@ -141,6 +148,8 @@
   .exrow .label { width: 100%; background: transparent; border: 1px solid transparent; padding: 5px 8px; margin-left: -1px; font-weight: 600; font-size: 15px; border-radius: 8px; }
   .exrow .label:hover { border-color: var(--line); background: transparent; }
   .exrow .label:focus { background: var(--raise); border-color: var(--accent); }
+  .dow { flex: none; font-size: 12px; padding: 6px 28px 6px 10px; text-transform: none; }
+  .dayrow .wd { font-size: 11px; color: var(--accent); font-weight: 600; }
   .tags { display: flex; gap: 6px; padding: 3px 8px 0; min-width: 0; overflow: hidden; }
   .exrow .note { width: 100%; margin-top: 5px; background: transparent; border: 1px dashed transparent; padding: 4px 8px; font-size: 12px; color: var(--dim); border-radius: 7px; }
   .exrow .note::placeholder { color: var(--faint); }
@@ -260,16 +269,25 @@
       <div class="watch"><iframe id="preview" src="/preview/" title="Watch preview" width="198" height="242"></iframe></div>
       <div class="watch-cap" id="watchCap">Shows the saved plan</div>
     </div>
+    <div class="rules">
+      <div class="head"><h2>Rules</h2></div>
+      <textarea id="rules" rows="7" placeholder="One rule per line: warm-up, rest times, progression… Shown on the watch under Rules." spellcheck="true"></textarea>
+    </div>
   </section>
 
   <!-- editor -->
   <section>
     <div class="ed-head">
       <input class="dayname" id="dayName" placeholder="Day name" maxlength="40" spellcheck="false">
+      <select id="dayDow" class="dow" title="Weekday for this session: the watch highlights today's session and shows 'Rest day' on days without one">
+        <option value="">Any day</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+        <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option>
+      </select>
       <button class="icon danger" id="delDay" title="Delete this day">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
       </button>
     </div>
+    <input class="dayfocus" id="dayFocus" placeholder="＋ Focus, e.g. Upper chest · front delts (shown on the watch)" maxlength="90" spellcheck="true">
     <div class="ed-sub" id="daySub"></div>
     <div class="exlist" id="exList"></div>
   </section>
@@ -406,7 +424,8 @@ function renderDays() {
     const r = document.createElement('div');
     r.className = 'dayrow' + (i === sel ? ' sel' : '');
     r.draggable = true; r.tabIndex = 0;
-    r.innerHTML = `<span class="num">${i + 1}</span><span class="nm">${esc(d.name || 'Untitled')}</span><span class="ct">${d.exercises.length}</span>`;
+    const wd = Number.isInteger(d.dow) ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.dow] : '';
+    r.innerHTML = `<span class="num">${i + 1}</span><span class="nm">${esc(d.name || 'Untitled')}</span>${wd ? `<span class="wd">${wd}</span>` : ''}<span class="ct">${d.exercises.length}</span>`;
     r.onclick = () => { sel = i; renderAll(); };
     r.onkeydown = (e) => { if (e.key === 'Enter') r.onclick(); };
     dnd(r, i, D(), (from, to) => { const cur = D()[sel]; move(D(), from, to); sel = D().indexOf(cur); });
@@ -422,6 +441,8 @@ function renderEditor() {
   const d = D()[sel];
   $('dayName').disabled = !d; $('delDay').disabled = !d;
   $('dayName').value = d ? d.name : '';
+  $('dayDow').disabled = !d; $('dayDow').value = d && Number.isInteger(d.dow) ? String(d.dow) : '';
+  $('dayFocus').disabled = !d; $('dayFocus').value = d ? d.focus || '' : '';
   $('daySub').innerHTML = d
     ? `<span><b>${esc(W().name)}</b> · Day ${sel + 1} of ${D().length}</span><span><b>${plural(d.exercises.length, 'exercise')}</b></span><span>Drag to reorder · click a name to rename it for the watch</span>`
     : '';
@@ -632,7 +653,11 @@ $('delDay').onclick = () => {
   if (d.exercises.length && !confirm(`Delete “${d.name}” and its ${plural(d.exercises.length, 'exercise')}?`)) return;
   D().splice(sel, 1); sel = Math.max(0, sel - 1); setDirty(); renderAll();
 };
+$('dayDow').onchange = (e) => { const d = D()[sel]; if (!d) return; if (e.target.value === '') delete d.dow; else d.dow = Number(e.target.value); setDirty(); renderDays(); };
 $('dayName').oninput = (e) => { const d = D()[sel]; if (d) { d.name = e.target.value; setDirty(); renderDays(); } };
+$('dayFocus').oninput = (e) => { const d = D()[sel]; if (!d) return; if (e.target.value.trim()) d.focus = e.target.value; else delete d.focus; setDirty(); };
+$('dayFocus').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
+$('rules').oninput = (e) => { plan.rules = e.target.value.split('\n').map((r) => r.trim()).filter(Boolean); setDirty(); };
 $('dayName').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
 ['q', 'fEquip', 'fTarget'].forEach((id) => $(id).addEventListener('input', () => { shown = 120; $('grid').scrollTop = 0; renderLib(); }));
 $('clearF').onclick = () => { $('q').value = ''; $('fEquip').value = ''; $('fTarget').value = ''; shown = 120; renderLib(); };
@@ -714,6 +739,7 @@ window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault()
     if (legacy) toast('Plan upgraded to two alternating weeks. Week B starts as a copy of A. Save to keep it.');
   }
   else { plan = normalize({}); setStatus('Error: ' + p.reason.message, 'err'); }
+  $('rules').value = (plan.rules || []).join('\n');
   if (libError) { setStatus('Library missing, run npm run setup', 'err'); $('saveBtn').disabled = $('publishBtn').disabled = true; }
   renderAll();
 })();

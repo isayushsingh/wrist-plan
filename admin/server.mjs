@@ -125,6 +125,10 @@ function validatePlan(plan) {
         return {
           id,
           name: String(d.name || `Day ${i + 1}`).slice(0, 40),
+          // optional weekday this session is done on: 0 Sun, 1 Mon … 6 Sat (the watch highlights today's)
+          ...(Number.isInteger(d.dow) && d.dow >= 0 && d.dow <= 6 ? { dow: d.dow } : {}),
+          // optional focus line shown under the day name (e.g. "Upper chest · front delts")
+          ...(String(d.focus || '').trim() ? { focus: String(d.focus).replace(/\s+/g, ' ').trim().slice(0, 90) } : {}),
           exercises: d.exercises.map((x) => {
             const xid = String(x.id), custom = customById.get(xid);
             if (!custom && (!/^\d{4}$/.test(xid) || !gifById.has(xid))) throw new Error(`Unknown exercise id: ${xid}`);
@@ -141,7 +145,9 @@ function validatePlan(plan) {
     };
   });
   const anchor = /^\d{4}-\d{2}-\d{2}$/.test(plan.weekAnchor || '') ? plan.weekAnchor : thisMonday();
-  return { version: 2, updatedAt: new Date().toISOString(), attribution: ATTRIBUTION, weekAnchor: anchor, customs, weeks };
+  // plan-wide rules (warm-up, rest, progression…), shown on the watch's Rules screen
+  const rules = (Array.isArray(plan.rules) ? plan.rules : []).map((r) => String(r || '').replace(/\s+/g, ' ').trim().slice(0, 200)).filter(Boolean).slice(0, 15);
+  return { version: 2, updatedAt: new Date().toISOString(), attribution: ATTRIBUTION, weekAnchor: anchor, customs, weeks, ...(rules.length ? { rules } : {}) };
 }
 
 // Each exercise is shown on the watch as ONE still image in site/anim/ (animations proved too slow on
