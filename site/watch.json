@@ -7,7 +7,9 @@
       "title": "WristPlan",
       "tint": "#C7F464",
       "ttl": 300,
-      "source": { "url": "/plan.json" },
+      "source": {
+        "url": "/plan.json"
+      },
       "template": [
         {
           "$repeat": "data.weeks",
@@ -22,7 +24,31 @@
               "title": "{{d.name}}",
               "value": "{{d.exercises | len}}",
               "icon": "figure.strengthtraining.traditional",
-              "action": { "type": "navigate", "screen": "day", "params": { "day": "{{d.id}}" } }
+              "action": {
+                "type": "navigate",
+                "screen": "day",
+                "params": {
+                  "day": "{{d.id}}"
+                }
+              },
+              "subtitle": "{{d.focus | default:''}}"
+            }
+          ]
+        },
+        {
+          "$if": "data.rules",
+          "type": "section",
+          "title": "Plan",
+          "children": [
+            {
+              "type": "row",
+              "title": "Rules",
+              "value": "{{data.rules | len}}",
+              "icon": "list.number",
+              "action": {
+                "type": "navigate",
+                "screen": "rules"
+              }
             }
           ]
         }
@@ -32,7 +58,9 @@
       "title": "Workout",
       "tint": "#C7F464",
       "ttl": 300,
-      "source": { "url": "/plan.json" },
+      "source": {
+        "url": "/plan.json"
+      },
       "template": [
         {
           "$repeat": "data.weeks",
@@ -47,12 +75,27 @@
               "title": "{{d.name}} · {{w.name}}",
               "children": [
                 {
+                  "$if": "d.focus",
+                  "type": "text",
+                  "text": "{{d.focus}}",
+                  "style": "footnote",
+                  "color": "#C7F464",
+                  "lines": 2
+                },
+                {
                   "$repeat": "d.exercises",
                   "$as": "ex",
                   "type": "row",
                   "title": "{{ex.label}}",
                   "subtitle": "{{ex.note | default:''}}",
-                  "action": { "type": "navigate", "screen": "exercise", "params": { "day": "{{d.id}}", "i": "{{index}}" } }
+                  "action": {
+                    "type": "navigate",
+                    "screen": "exercise",
+                    "params": {
+                      "day": "{{d.id}}",
+                      "i": "{{index}}"
+                    }
+                  }
                 }
               ]
             }
@@ -64,7 +107,9 @@
       "title": "Exercise",
       "tint": "#C7F464",
       "ttl": 300,
-      "source": { "url": "/plan.json" },
+      "source": {
+        "url": "/plan.json"
+      },
       "template": [
         {
           "$repeat": "data.weeks",
@@ -84,12 +129,55 @@
                   "type": "stack",
                   "spacing": 6,
                   "children": [
-                    { "$if": "ex.src", "type": "image", "url": "{{ex.src}}", "alt": "{{ex.label}}", "height": 130 },
-                    { "type": "text", "text": "{{ex.label}}", "style": "headline", "align": "center" },
-                    { "$if": "ex.note", "type": "text", "text": "{{ex.note}}", "style": "footnote", "color": "#C7F464", "align": "center", "lines": 3 }
+                    {
+                      "$if": "ex.src",
+                      "type": "image",
+                      "url": "{{ex.src}}",
+                      "alt": "{{ex.label}}",
+                      "height": 130
+                    },
+                    {
+                      "type": "text",
+                      "text": "{{ex.label}}",
+                      "style": "headline",
+                      "align": "center"
+                    },
+                    {
+                      "$if": "ex.note",
+                      "type": "text",
+                      "text": "{{ex.note}}",
+                      "style": "footnote",
+                      "color": "#C7F464",
+                      "align": "center",
+                      "lines": 3
+                    }
                   ]
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    "rules": {
+      "title": "Rules",
+      "tint": "#C7F464",
+      "ttl": 300,
+      "source": {
+        "url": "/plan.json"
+      },
+      "template": [
+        {
+          "type": "section",
+          "title": "Rules",
+          "children": [
+            {
+              "$repeat": "data.rules",
+              "$as": "r",
+              "type": "text",
+              "text": "{{r}}",
+              "style": "footnote",
+              "lines": 6
             }
           ]
         }
