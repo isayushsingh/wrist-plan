@@ -19,6 +19,7 @@ tools/render3d/man.glb      CC0 "Man Base Mesh" (Grab3D), 11 MB, gitignored, dow
 admin/gif.mjs      zero-dep GIF decoder + darkBackground() (white backdrop → #000) + frameImages() (one indexed PNG per frame); also a GIF encoder, currently unused
 site/              deployed as-is (vercel.json → outputDirectory: "site", no build)
   index.html       watch UI (vanilla JS, single file, ES5-ish for old WebKit)
+  mobile/index.html  phone page at /mobile (modern JS is fine here): week switch, Today card, day list with focus, exercise cards (image + sets chip + target + tip parsed from `note`), Rules; hash routes #/, #/day/<id>, #/rules; reads ../plan.json and ../anim/, caches the plan in localStorage (wp.mobile.plan)
   plan.json        source of truth, written only by admin Save
   anim/<id>.jpg    3D still (360×360, ~11 KB) at the peak of the movement, for plan exercises whose movement is in RENDERED
   anim/<id>.png    original illustration's first frame (180×180, backdrop darkened), for exercises with no 3D movement or overridden to 'gif'

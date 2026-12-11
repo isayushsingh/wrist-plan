@@ -30,6 +30,10 @@ WristPlan runs as a static web page opened in a watch browser, so it needs no Ap
 - **Fast and light.** Each image is about 11 KB, and the next exercise's image is loaded ahead of time. The last plan is cached in case the connection drops.
 - **No tracking.** There are no sets, reps, timers, accounts or logs.
 
+**On the phone**
+
+- **Full plan at `/mobile`.** Open the same Vercel URL with `/mobile` on any phone browser for the whole plan: a *Today* card, both weeks, each day's focus, every exercise with its image, sets and reps, target muscle and tip, and the training rules. Tap an image to enlarge it. The page reads the same `plan.json`, so it updates whenever the plan is saved.
+
 **On the laptop**
 
 - **Exercise library.** Search 1,324 exercises and filter them by equipment and muscle.
@@ -140,13 +144,14 @@ tools/render3d/
   render.mjs         Headless-browser driver used by the admin server
 site/                Deployed as-is by Vercel
   index.html         Watch page (single file, compatible with older WebKit)
+  mobile/index.html  Phone page at /mobile (single file)
   plan.json          The workout plan, written by the admin portal
   anim/<id>.jpg      One image per exercise in the plan (.png for original illustrations)
 scripts/setup.mjs    Downloads the exercise dataset and the 3D model
 docs/                Screenshots used in this README
 ```
 
-The project has no runtime dependencies and no build step. Both pages are single HTML files, and the server uses only Node's standard library.
+The project has no runtime dependencies and no build step. All pages are single HTML files, and the server uses only Node's standard library.
 
 ## Development
 

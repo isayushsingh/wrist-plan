@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WristPlan">
+<title>WristPlan</title>
+<style>
+  :root {
+    --bg: #000; --fg: #f5f5f7; --dim: #8e8e93; --faint: #2c2c2e; --mute: #48484a;
+    --card: #141416; --card-hi: #1c1c1f; --line: #222225;
+    --accent: #c7f464; --accent-ink: #10140a; --accent-wash: #12160b;
+    --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); color-scheme: dark; }
+  body {
+    background: var(--bg); color: var(--fg); min-height: 100vh;
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 40px); }
+
+  /* header */
+  .top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 14px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+  .logo i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px rgba(199, 244, 100, .6); }
+  .date { font-size: 13px; color: var(--dim); }
+  .back { display: flex; align-items: center; gap: 4px; color: var(--accent); font-size: 17px; padding: 8px 8px 8px 0; margin-left: -2px; }
+  .back svg { width: 11px; height: 18px; }
+
+  /* week switch */
+  .seg { display: flex; background: var(--card); border-radius: 12px; padding: 3px; margin-bottom: 18px; }
+  .seg button { flex: 1; padding: 9px 0; border-radius: 9px; font-size: 15px; font-weight: 600; color: var(--dim); transition: background .15s, color .15s; }
+  .seg button.on { background: var(--faint); color: var(--fg); }
+  .seg i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 2px; }
+  .weeknote { font-size: 13px; color: var(--dim); margin: -8px 2px 18px; }
+  .weeknote b { color: var(--accent); font-weight: 600; }
+
+  /* today hero */
+  .hero {
+    display: block; width: 100%; text-align: left; border-radius: 22px; padding: 18px 18px 16px; margin-bottom: 22px;
+    background: linear-gradient(160deg, #1b220d 0%, #0d1006 70%); box-shadow: inset 0 0 0 1px rgba(199, 244, 100, .35);
+  }
+  .hero .k { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .hero h2 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin-top: 4px; }
+  .hero .f { color: #d6e8a8; font-size: 14px; margin-top: 2px; }
+  .hero .thumbs { display: flex; gap: 6px; margin-top: 14px; overflow: hidden; }
+  .hero .thumbs img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: #000; flex: none; }
+  .hero .go { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 15px; font-weight: 600; }
+  .hero .go span:last-child { background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 7px 14px; font-size: 14px; }
+  .rest { text-align: center; color: var(--dim); background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 22px; font-weight: 600; }
+  .rest small { display: block; font-weight: 400; font-size: 13px; margin-top: 2px; }
+
+  h3 { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 0 2px 10px; }
+
+  /* day cards */
+  .day {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+    background: var(--card); border-radius: 18px; padding: 14px 14px 14px 12px; margin-bottom: 10px;
+    transition: transform .12s, background .12s;
+  }
+  .day:active { transform: scale(.985); background: var(--card-hi); }
+  .day.today { box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--accent-wash); }
+  .dow { flex: none; width: 46px; text-align: center; }
+  .dow b { display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+  .day.today .dow b { color: var(--accent); }
+  .dow span { display: block; font-size: 11px; color: var(--mute); margin-top: 2px; }
+  .day .txt { flex: 1; min-width: 0; }
+  .day .t { font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
+  .day .f { font-size: 13px; color: var(--accent); opacity: .85; margin-top: 2px; }
+  .day .n { font-size: 13px; color: var(--dim); margin-top: 3px; }
+  .chev { flex: none; width: 8px; height: 14px; color: var(--mute); }
+
+  .rules-link { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--card); border-radius: 18px; padding: 14px; margin-top: 22px; }
+  .rules-link .ic { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--faint); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+  .rules-link .txt { flex: 1; }
+  .rules-link .t { font-weight: 600; }
+  .rules-link .n { font-size: 13px; color: var(--dim); }
+
+  /* day view */
+  .dhead h1 { font-size: 32px; font-weight: 750; letter-spacing: -.025em; line-height: 1.1; }
+  .dhead .f { color: var(--accent); font-size: 15px; margin-top: 4px; }
+  .dhead .m { color: var(--dim); font-size: 14px; margin-top: 4px; }
+  .exs { margin-top: 20px; }
+  .ex { display: flex; gap: 14px; background: var(--card); border-radius: 18px; padding: 10px; margin-bottom: 10px; }
+  .ex .pic { position: relative; flex: none; width: 112px; height: 112px; border-radius: 12px; overflow: hidden; background: #000; }
+  .ex .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ex .pic .no { position: absolute; left: 6px; top: 6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: rgba(0, 0, 0, .7); color: var(--fg); font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+  .ex .body { flex: 1; min-width: 0; padding: 4px 4px 4px 0; }
+  .ex .name { font-size: 17px; font-weight: 650; letter-spacing: -.01em; line-height: 1.25; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .chip { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 9px; background: var(--faint); color: var(--fg); white-space: nowrap; }
+  .chip.sets { background: var(--accent); color: var(--accent-ink); }
+  .chip.wk { background: transparent; box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+  .ex .tgt { font-size: 13px; color: var(--dim); margin-top: 7px; }
+  .ex .tip { font-size: 14px; color: #d9f2a0; margin-top: 4px; line-height: 1.35; }
+
+  /* rules */
+  .rules { list-style: none; counter-reset: r; margin-top: 18px; }
+  .rules li { position: relative; background: var(--card); border-radius: 16px; padding: 13px 14px 13px 44px; margin-bottom: 8px; font-size: 15px; line-height: 1.45; counter-increment: r; }
+  .rules li::before { content: counter(r); position: absolute; left: 16px; top: 13px; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rules b { color: var(--accent); font-weight: 600; }
+
+  /* lightbox */
+  .lb { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .92); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+  .lb.on { display: flex; animation: fade .18s ease-out; }
+  .lb img { width: min(88vw, 420px); height: auto; border-radius: 18px; }
+  .lb .cap { margin-top: 16px; font-size: 18px; font-weight: 650; text-align: center; }
+  .lb .hint { margin-top: 6px; font-size: 13px; color: var(--dim); }
+
+  .msg { color: var(--dim); text-align: center; padding: 80px 20px; }
+  .credit { text-align: center; font-size: 12px; color: var(--mute); margin-top: 28px; }
+  .credit .off { color: var(--dim); }
+  .view { animation: fade .2s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (min-width: 560px) { .ex .pic { width: 136px; height: 136px; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="msg">Loading…</div></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true"><img id="lbImg" alt=""><div class="cap" id="lbCap"></div><div class="hint">Tap anywhere to close</div></div>
+
+<script>
+(() => {
+  const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const WD3 = WD.map((d) => d.slice(0, 3));
+  const KEY = 'wp.mobile.plan';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const CHEV = '<svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK = '<svg viewBox="0 0 11 18"><path d="M9.5 1.5L2 9l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  let plan = null, offline = false, viewWk = -1;
+
+  // ---- plan helpers (same rules as the watch page) ----
+  const weeks = () => Array.isArray(plan.weeks) ? plan.weeks : [{ id: 'A', name: 'Week', days: plan.days || [] }];
+  function currentWeek() {
+    const n = weeks().length, p = String(plan.weekAnchor || '').split('-');
+    if (n < 2 || p.length !== 3) return 0;
+    const a = new Date(+p[0], +p[1] - 1, +p[2]), now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const w = Math.floor(Math.round((today - a) / 864e5) / 7);
+    return ((w % n) + n) % n;
+  }
+  const shownWeek = () => (viewWk >= 0 && viewWk < weeks().length ? viewWk : currentWeek());
+  function imgSrc(id) {
+    const f = plan.img && plan.img[id];
+    if (!f) return '';
+    const v = plan.imgVer && plan.imgVer[id];
+    return '../anim/' + f + (v ? '?v=' + encodeURIComponent(v) : '');
+  }
+  function findDay(id) {
+    for (const [wi, w] of weeks().entries()) for (const d of w.days) if (d.id === id) return { d, w, wi };
+    return null;
+  }
+  // "Wk A · 3 × 8–10 · Upper chest · Bench at 30°" → badges, sets, target, tip
+  function parseNote(note) {
+    const parts = String(note || '').split(' · ').map((s) => s.trim()).filter(Boolean);
+    const out = { badges: [], sets: '', target: '', tip: '' };
+    while (parts.length && /^(Wk [AB]|Core|Finisher)$/.test(parts[0])) out.badges.push(parts.shift());
+    const si = parts.findIndex((p) => /×/.test(p));
+    if (si === 0) { out.sets = parts.shift(); if (parts.length > 1 || (parts.length === 1 && parts[0].length < 34 && !/[;,.]/.test(parts[0]) && /^[A-Z]/.test(parts[0]))) out.target = parts.shift(); }
+    out.tip = parts.join(' · ');
+    return out;
+  }
+
+  // ---- views ----
+  function renderHome() {
+    const ws = weeks(), cur = currentWeek(), shown = shownWeek(), w = ws[shown];
+    const todayDow = new Date().getDay();
+    let html = `<div class="view">
+      <div class="top"><span class="logo"><i></i>WristPlan</span><span class="date">${WD[todayDow]}, ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span></div>`;
+    if (ws.length > 1) {
+      html += '<div class="seg">' + ws.map((x, i) => `<button data-wk="${i}" class="${i === shown ? 'on' : ''}">${i === cur ? '<i></i>' : ''}${esc(x.name)}</button>`).join('') + '</div>';
+      html += `<div class="weeknote">${shown === cur ? '<b>This week</b> · alternates every Monday' : 'Not this week · tap ' + esc(ws[cur].name) + ' for the current one'}</div>`;
+    }
+    const scheduled = w.days.some((d) => typeof d.dow === 'number');
+    const todayDay = shown === cur && scheduled ? w.days.find((d) => d.dow === todayDow) : null;
+    if (todayDay) {
+      const thumbs = todayDay.exercises.slice(0, 6).map((e) => imgSrc(e.id)).filter(Boolean).map((s) => `<img src="${s}" alt="" loading="lazy">`).join('');
+      html += `<button class="hero" data-day="${esc(todayDay.id)}">
+        <div class="k">Today</div><h2>${esc(todayDay.name)}</h2>${todayDay.focus ? `<div class="f">${esc(todayDay.focus)}</div>` : ''}
+        <div class="thumbs">${thumbs}</div>
+        <div class="go"><span>${plural(todayDay.exercises.length, 'exercise')}</span><span>Open workout</span></div></button>`;
+    } else if (shown === cur && scheduled) {
+      html += '<div class="rest">Rest day<small>Recovery · 7+ hours sleep</small></div>';
+    }
+    html += `<h3>${esc(w.name)}</h3>`;
+    for (const d of w.days) {
+      const isToday = todayDay && d.id === todayDay.id;
+      html += `<button class="day${isToday ? ' today' : ''}" data-day="${esc(d.id)}">
+        <div class="dow"><b>${typeof d.dow === 'number' ? WD3[d.dow] : '—'}</b>${isToday ? '<span>Today</span>' : ''}</div>
+        <div class="txt"><div class="t">${esc(d.name)}</div>${d.focus ? `<div class="f">${esc(d.focus)}</div>` : ''}<div class="n">${plural(d.exercises.length, 'exercise')}</div></div>${CHEV}</button>`;
+    }
+    if (plan.rules && plan.rules.length) {
+      html += `<button class="rules-link" data-go="#/rules"><span class="ic">i</span><span class="txt"><div class="t">Rules</div><div class="n">${plural(plan.rules.length, 'rule')} · warm-up, rest, progression</div></span>${CHEV}</button>`;
+    }
+    html += credit() + '</div>';
+    $('app').innerHTML = html;
+  }
+
+  function renderDay(id) {
+    const hit = findDay(id);
+    if (!hit) { location.hash = '#/'; return; }
+    const { d, w } = hit;
+    let html = `<div class="view">
+      <div class="top"><button class="back" data-go="#/">${BACK}Days</button><span class="date">${esc(w.name)}</span></div>
+      <div class="dhead"><h1>${esc(d.name)}</h1>${d.focus ? `<div class="f">${esc(d.focus)}</div>` : ''}
+      <div class="m">${typeof d.dow === 'number' ? WD[d.dow] + ' · ' : ''}${plural(d.exercises.length, 'exercise')}</div></div><div class="exs">`;
+    d.exercises.forEach((e, i) => {
+      const n = parseNote(e.note), src = imgSrc(e.id);
+      const chips = (n.sets ? `<span class="chip sets">${esc(n.sets)}</span>` : '') + n.badges.map((b) => `<span class="chip${/^Wk/.test(b) ? ' wk' : ''}">${esc(b)}</span>`).join('');
+      html += `<div class="ex">
+        <button class="pic" data-img="${esc(src)}" data-cap="${esc(e.label)}" aria-label="Enlarge image">${src ? `<img src="${src}" alt="" loading="${i < 4 ? 'eager' : 'lazy'}">` : ''}<span class="no">${i + 1}</span></button>
+        <div class="body"><div class="name">${esc(e.label)}</div>${chips ? `<div class="chips">${chips}</div>` : ''}
+        ${n.target ? `<div class="tgt">${esc(n.target)}</div>` : ''}${n.tip ? `<div class="tip">${esc(n.tip)}</div>` : ''}</div></div>`;
+    });
+    html += '</div>' + credit() + '</div>';
+    $('app').innerHTML = html;
+  }
+
+  function renderRules() {
+    const rules = plan.rules || [];
+    const items = rules.map((r) => {
+      const c = r.indexOf(':');
+      return `<li>${c > 0 && c < 28 ? `<b>${esc(r.slice(0, c + 1))}</b>${esc(r.slice(c + 1))}` : esc(r)}</li>`;
+    }).join('');
+    $('app').innerHTML = `<div class="view"><div class="top"><button class="back" data-go="#/">${BACK}Days</button></div>
+      <div class="dhead"><h1>Rules</h1><div class="m">${plural(rules.length, 'rule')}</div></div><ol class="rules">${items}</ol>${credit()}</div>`;
+  }
+
+  const credit = () => `<div class="credit">${offline ? '<span class="off">Offline · saved plan</span><br>' : ''}3D renders by WristPlan · illustrations © Gym visual</div>`;
+
+  function route() {
+    if (!plan) return;
+    const h = location.hash;
+    if (h.startsWith('#/day/')) renderDay(decodeURIComponent(h.slice(6)));
+    else if (h === '#/rules') renderRules();
+    else renderHome();
+    window.scrollTo(0, 0);
+  }
+
+  // ---- events ----
+  document.addEventListener('click', (ev) => {
+    const t = ev.target.closest('[data-wk],[data-day],[data-go],[data-img]');
+    if (!t) return;
+    if (t.dataset.wk) { viewWk = +t.dataset.wk; renderHome(); }
+    else if (t.dataset.day) location.hash = '#/day/' + encodeURIComponent(t.dataset.day);
+    else if (t.dataset.go) location.hash = t.dataset.go;
+    else if (t.dataset.img) { $('lbImg').src = t.dataset.img; $('lbCap').textContent = t.dataset.cap; $('lb').classList.add('on'); }
+  });
+  $('lb').onclick = () => $('lb').classList.remove('on');
+  window.addEventListener('hashchange', route);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { viewWk = -1; load(); } });
+
+  // ---- data ----
+  async function load() {
+    try {
+      const r = await fetch('../plan.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      const txt = await r.text();
+      plan = JSON.parse(txt); offline = false;
+      try { localStorage.setItem(KEY, txt); } catch (e) {}
+    } catch (e) {
+      if (!plan) { try { plan = JSON.parse(localStorage.getItem(KEY)); } catch (_) {} }
+      offline = !!plan;
+      if (!plan) { $('app').innerHTML = '<div class="msg">Couldn’t load the plan.<br>Check your connection.</div>'; return; }
+    }
+    route();
+  }
+  load();
+})();
+</script>
+</body>
+</html>
